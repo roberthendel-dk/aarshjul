@@ -86,7 +86,7 @@ textarea.inp{padding:10px 12px;min-height:96px;resize:vertical;width:100%}
 .yearnav{display:flex;align-items:center;gap:8px;margin-bottom:12px}.yearnav b{font-size:28px;font-weight:800;min-width:3.2ch;text-align:center;font-variant-numeric:tabular-nums}
 .months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:14px}
 .months button{min-height:38px;border:1px solid transparent;background:color-mix(in srgb,var(--season) 13%,var(--surface));border-radius:8px;cursor:pointer;font-size:14px;font-weight:600}
-.months button:hover{border-color:var(--season)}.months button.on{background:var(--season);color:var(--on)}
+.months button:hover{border-color:var(--season)}.months button.all{grid-column:1/-1;--season:var(--ink);background:var(--surface);border-color:var(--line)}.months button.all.on{background:var(--ink);color:var(--surface)}.mgrp{display:flex;gap:8px;align-items:baseline;font-size:15px;padding:16px 2px 8px;border-bottom:2px solid var(--season);margin-top:4px}.mgrp small{color:var(--muted);font-weight:500}#mList .mgrp:first-child{padding-top:8px}.months button.on{background:var(--season);color:var(--on)}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .legend button{display:flex;align-items:center;gap:7px;min-height:34px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:0 11px;cursor:pointer;font-size:13.5px}
 .legend button i{width:9px;height:9px;border-radius:50%}.legend button.off{opacity:.45;text-decoration:line-through}
@@ -132,7 +132,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <div class="app">
 <aside class="side">
-  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.17 | Udviklet af RH 🤓</span></div></div>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.18 | Udviklet af RH 🤓</span></div></div>
   <nav class="nav" id="nav"></nav>
   <button class="sync warn" id="sync" title="Dropbox-indstillinger: filsti og forbindelse">Forbinder…</button>
 </aside>
@@ -489,11 +489,14 @@ function renderWheel(){
   h+=`<circle cx="${c}" cy="${c}" r="${S*.095}" style="fill:var(--bg);stroke:var(--ink);stroke-width:2"/><text x="${c}" y="${c-S*.008}" text-anchor="middle" dominant-baseline="middle" style="fill:var(--ink);font-weight:800;font-size:${S*.055}px">${wYear}</text><text x="${c}" y="${c+S*.042}" text-anchor="middle" style="fill:var(--muted);font-size:${Math.max(11,S*.02)}px">${os.length} punkter</text>`;
   svg.setAttribute('viewBox',`0 0 ${S} ${S}`);svg.innerHTML=h;
   $('#yLbl').textContent=wYear;
-  $('#mBtns').innerHTML=MS.map((m,i)=>`<button data-m="${i+1}" style="--season:${season(i+1)}" class="${i+1===wMonth?'on':''}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('');
+  $('#mBtns').innerHTML=MS.map((m,i)=>`<button data-m="${i+1}" style="--season:${season(i+1)}" class="${i+1===wMonth?'on':''}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')+`<button data-m="0" class="all ${wMonth===0?'on':''}" aria-pressed="${wMonth===0}">Hele året</button>`;
   $('#legend').innerHTML=Object.entries(GROUPS).map(([k,[l,col]])=>`<button data-g="${k}" class="${off.has(k)?'off':''}" aria-pressed="${!off.has(k)}"><i style="background:${col}"></i>${l}</button>`).join('');
-  const ml=os.filter(o=>overlaps(o,iso(wYear,wMonth,1),iso(wYear,wMonth,dim(wYear,wMonth))));
+  if(wMonth===0){const sm=o=>o.date<iso(wYear,1,1)?1:+o.date.slice(5,7);
+    $('#mTitle').textContent=`Hele ${wYear}`;$('#mCount').textContent=`${os.length} punkt${os.length===1?'':'er'}`;
+    $('#mList').innerHTML=os.length?MON.map((mn,i)=>{const l=os.filter(o=>sm(o)===i+1);return l.length?`<h3 class="mgrp" style="--season:${season(i+1)}">${mn[0].toUpperCase()+mn.slice(1)} <small>${l.length}</small></h3>${l.map(o=>row(o)).join('')}`:''}).join(''):'<div class="empty">Ingen punkter i år</div>'}
+  else{const ml=os.filter(o=>overlaps(o,iso(wYear,wMonth,1),iso(wYear,wMonth,dim(wYear,wMonth))));
   $('#mTitle').textContent=`${MON[wMonth-1]} ${wYear}`;$('#mCount').textContent=`${ml.length} punkt${ml.length===1?'':'er'}`;
-  fill('#mList',ml.map(o=>row(o)),'Ingen punkter i denne måned');
+  fill('#mList',ml.map(o=>row(o)),'Ingen punkter i denne måned')}
 }
 
 /* ---------- registers ---------- */
@@ -733,7 +736,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(tok){clearTimeout(saveTimer);syncNow()}else connect();return}if(e.key==='Escape'&&$('#drawer').classList.contains('on')){importList=null;closeEditor()}if(e.key==='Enter'&&e.target.matches('tr[data-key]'))openKey(e.target.dataset.key,e.target.dataset.y)});
 document.addEventListener('change',e=>{if(e.target.id==='refAdd'&&e.target.value){const ids=refIds($('#refsVal').value);if(!ids.includes(e.target.value))ids.push(e.target.value);refsSet(ids);return}if(e.target.id==='kindSel')openEditor(e.target.value,null)});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sform')saveSettings();else saveEditor()});
-$('#btnNew').onclick=()=>{const k=VIEWS.find(v=>v[0]===curView)?.[2]||'item';openEditor(k,null,viewFilter()?{type:viewFilter().type}:curView==='aarshjul'?{date:iso(wYear,wMonth,wMonth===+today().slice(5,7)&&wYear===+today().slice(0,4)?+today().slice(8):1)}:{})};
+$('#btnNew').onclick=()=>{const k=VIEWS.find(v=>v[0]===curView)?.[2]||'item';openEditor(k,null,viewFilter()?{type:viewFilter().type}:curView==='aarshjul'?{date:wMonth===0?(wYear===+today().slice(0,4)?today():iso(wYear,1,1)):iso(wYear,wMonth,wMonth===+today().slice(5,7)&&wYear===+today().slice(0,4)?+today().slice(8):1)}:{})};
 $('#rNew').onclick=()=>openEditor(VIEWS.find(v=>v[0]===curView)?.[2]||'item',null,viewFilter()?{type:viewFilter().type}:{});
 $('#btnImport').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)readFile(f)};
