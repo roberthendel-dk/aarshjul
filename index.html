@@ -36,8 +36,8 @@ h1,h2,h3{font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spaci
 .nav{display:grid;gap:1px}.nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--side-ink);text-decoration:none;padding:9px 10px;border-radius:9px;min-height:40px;font-size:15px;opacity:.86}
 .nav a:hover{background:var(--side-hi);opacity:1}.nav a.on{background:#fff;color:#17343a;font-weight:700;opacity:1}.nav i{font-style:normal;font-size:12px;color:var(--side-mute);font-variant-numeric:tabular-nums}.nav a.on i{color:#17343a}
 .nav a:nth-child(2){margin-bottom:10px}
-.sync{margin-top:auto;font-size:13px;color:var(--side-mute);padding:10px;border:0;border-radius:9px;background:none;text-align:left;cursor:pointer;width:100%;display:flex;gap:8px;align-items:flex-start}.sync:hover{background:var(--side-hi);color:var(--side-ink)}
-.sync::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:#5fd0a0}.sync.warn::before{background:#e9bd4c}.sync.bad::before{background:#ff7a57}
+.sync{margin-top:-12px;font-size:15px;color:var(--side-ink);opacity:.86;padding:9px 10px;min-height:40px;border:0;border-radius:9px;background:none;text-align:left;cursor:pointer;width:100%;display:flex;gap:9px;align-items:center;position:relative}.sync::after{content:'';position:absolute;left:10px;right:10px;top:-6px;border-top:1px solid rgb(255 255 255/.12)}.sync:hover{background:var(--side-hi);opacity:1}
+.sync::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#5fd0a0}.sync.warn::before{background:#e9bd4c}.sync.bad::before{background:#ff7a57}
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px clamp(16px,3vw,36px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .top h1{font-size:clamp(24px,2.6vw,30px);font-weight:800}.top p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -132,9 +132,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <div class="app">
 <aside class="side">
-  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.22<br>Udviklet af RH 🤓</span></div></a>
+  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.23<br>Udviklet af RH 🤓</span></div></a>
   <nav class="nav" id="nav"></nav>
-  <button class="sync warn" id="sync" >Indstillinger</button>
+  <button class="sync warn" id="sync" >Database-indstillinger</button>
 </aside>
 <main>
   <header class="top"><div><h1 id="vtitle">Overblik</h1><p id="vsub"></p></div>
@@ -673,7 +673,7 @@ async function planSave(){const v=id=>$(id).value.trim();
   for(const d of dates)await putEntry({kind:'meeting',id:newId('POL'),title:v('#p_title'),body:$('#p_body').value,municipality:v('#p_mun'),time:v('#p_time'),place:v('#p_place'),owner:v('#p_owner'),date:d,agenda:days?addDays(d,-days):'',status:'Skal gennemgås',priority:'Mellem'},1);
   closeEditor();render();toast(`${dates.length} ${dates.length===1?'møde':'møder'} oprettet`)}
 function openSettings(){
-  editing=null;$('#dTitle').textContent='Indstillinger';
+  editing=null;$('#dTitle').textContent='Database-indstillinger';
   $('#dBody').innerHTML=`<p style="margin:0 0 14px"><b>${esc(syncText())}</b></p>
   <form class="form" id="sform">
    ${DROPBOX_APP_KEY?'':`<div class="fld full"><label for="sKey">Dropbox App key</label><input class="inp" id="sKey" value="${esc(appKey())}"></div>`}
@@ -703,7 +703,7 @@ function updateSync(){
     else if(pending.size){t=`Gem i Excel (${pending.size})`;c='plan';ti='Gem ændringerne i Excel-filen nu'}
     else{t=lastSync?`✓ Gemt ${hm(lastSync)}`:'✓ Gemt i Excel';c='ok';ti='Alt er gemt i Excel-filen. Klik for at hente kollegernes seneste ændringer.'}
     sb.textContent=t;sb.className='btn '+c;sb.title=ti;sb.setAttribute('aria-busy',saving?'true':'false')}
-  const s=$('#sync');s.textContent='Indstillinger';s.title=syncText();s.setAttribute('aria-label','Indstillinger. '+syncText());s.className='sync'+(syncErr?' bad':(!tok||saving||pending.size)?' warn':'');
+  const s=$('#sync');s.textContent='Database-indstillinger';s.title=syncText();s.setAttribute('aria-label','Database-indstillinger. '+syncText());s.className='sync'+(syncErr?' bad':(!tok||saving||pending.size)?' warn':'');
   const b=$('#banner');if(!tok){b.textContent='Ændringer gemmes kun i denne browser, indtil du forbinder til Excel-filen på Dropbox.';b.classList.add('on')}else if(syncErr){b.textContent=syncErr;b.classList.add('on')}else b.classList.remove('on')}
 function showDrawer(){$('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').setAttribute('aria-hidden','false')}
 function openKey(k,y){const e=entries.get(k);if(e)openEditor(e.kind,e,{},y?+y:null)}
