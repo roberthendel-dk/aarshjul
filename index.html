@@ -31,7 +31,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Gro
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
-.side{background:var(--side);color:var(--side-ink);padding:22px 14px 76px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px}
+.side{background:var(--side);color:var(--side-ink);padding:22px 14px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px}
 .brand{display:flex;gap:11px;align-items:flex-start;padding:6px 8px;margin:-6px 0;color:inherit;text-decoration:none;border-radius:10px}.brand:hover{background:var(--side-hi)}.brand:focus-visible{outline:3px solid #8eaaff;outline-offset:2px}.brand svg{flex:none;margin-top:2px}.brand span{display:block;line-height:1.45}.brand b{display:block;font-size:17px;font-weight:800;line-height:1.15}.brand span{color:var(--side-mute);font-size:13px}
 .nav{display:grid;gap:1px}.nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--side-ink);text-decoration:none;padding:9px 10px;border-radius:9px;min-height:40px;font-size:15px;opacity:.86}
 .nav a:hover{background:var(--side-hi);opacity:1}.nav a.on{background:#fff;color:#17343a;font-weight:700;opacity:1}.nav i{font-style:normal;font-size:12px;color:var(--side-mute);font-variant-numeric:tabular-nums}.nav a.on i{color:#17343a}
@@ -116,13 +116,14 @@ textarea.inp{padding:10px 12px;min-height:96px;resize:vertical;width:100%}
 .covr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.covr:last-of-type{border-bottom:0}.covr .row{border:0;flex:1}.covr a{color:var(--blue);font-weight:600;padding:0 6px}
 .cov>.btn{margin-top:8px;min-height:38px;border-color:var(--line);color:var(--ink)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel);padding:4px;border-radius:12px;margin-bottom:14px}.seg button{min-height:40px;border:0;border-radius:9px;background:none;font-weight:600;cursor:pointer;color:var(--muted)}.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}.filebox{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.formh{font-size:15px;color:var(--muted);font-weight:600;margin:20px 2px 8px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:10px;z-index:40;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;box-shadow:var(--shadow);font-weight:500}.toast.on{opacity:1;transform:translate(-50%,0)}.toast.err{background:var(--red);color:var(--on)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:10px;z-index:40;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;box-shadow:var(--shadow);font-weight:500}.toast.on{opacity:1;transform:translate(-50%,0)}.toast.err{background:var(--red);color:var(--on)}
 .banner{background:light-dark(#fdf6e3,#2e2716);color:light-dark(#6b5312,#e9cf8a);border-radius:10px;padding:10px 14px;margin-bottom:18px;display:none;font-size:14.5px}.banner.on{display:block}
 .imp table{width:100%;font-size:15px;border-collapse:collapse}.imp td{padding:8px 0;border-bottom:1px solid var(--line)}.imp td+td{text-align:right;font-weight:700}
 code{background:var(--panel)!important}
 @media(max-width:1180px){.horizon{grid-template-columns:repeat(2,minmax(0,1fr))}.wheel{grid-template-columns:1fr}.fig{max-width:540px}}
 @media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;padding:12px;gap:10px}.brand{padding:0 4px}.nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}.nav a{flex:none}.nav a:nth-child(2){margin:0}.nav i{display:none}.sync{margin:0}}
 .wrap{padding-bottom:88px}
+@media(max-width:1160px){.df{padding-bottom:84px}}
 @media(max-width:640px){.df{padding-bottom:76px}.toast{bottom:80px}}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.horizon,.grid2,.form{grid-template-columns:1fr}.top{position:static}.months{grid-template-columns:repeat(4,minmax(0,1fr))}#btnImport,#btnExport{display:none}#rSort{display:block;flex:1}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}}
@@ -132,7 +133,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <div class="app">
 <aside class="side">
-  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.25<br>Udviklet af RH 🤓</span></div></a>
+  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.26<br>Udviklet af RH 🤓</span></div></a>
   <nav class="nav" id="nav"></nav>
   <button class="sync warn" id="sync" >Database-indstillinger</button>
 </aside>
@@ -801,6 +802,6 @@ window.addEventListener('focus',()=>{if(connected())syncNow()});
 window.addEventListener('beforeunload',e=>{if(connected()&&(saving||pending.size)){e.preventDefault();e.returnValue=''}});
 }
 </script>
-<script src="/nav/nav.js" defer></script>
+<script src="/nav/nav.js" data-position="bottom-center" data-label="false" defer></script>
 </body>
 </html>
