@@ -128,18 +128,44 @@ code{background:var(--panel)!important}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.horizon,.grid2,.form{grid-template-columns:1fr}.top{position:static}.months{grid-template-columns:repeat(4,minmax(0,1fr))}#btnImport,#btnExport{display:none}#rSort{display:block;flex:1}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.ponly{display:none}
+@page{size:A4;margin:13mm 12mm}
+@media print{
+:root{color-scheme:light}
+html,body{background:#fff!important}
+body{font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body>*:not(.app){display:none!important}
+.app{display:block}.side,.top .acts,.banner,.filters,#rNew,#rPlan,#rSort,#rMun,#rYear,.legend,.yearnav,.months,#wSearch,.th span,.cov>.btn{display:none!important}
+.ponly{display:block}
+.top{position:static;backdrop-filter:none;background:none;padding:0 0 8px;border-bottom:2px solid #1c2733;margin-bottom:12px}
+.top h1{font-size:20pt}.top p{font-size:9.5pt}#vsub{display:none}
+.wrap{padding:0!important;max-width:none}
+.col,.panel,.regcard,.monthcard,.wheelcard,.kpis,.cov,.form{box-shadow:none!important;border:1px solid #dfe3df}
+.col.now{border-color:#e7b3a3}
+.lede{font-size:16pt;max-width:none;margin:0 0 10px}
+.kpis{margin-bottom:12px}.kpi{padding:8px 12px}.kpi b{font-size:18pt}
+.horizon{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.grid2{gap:10px;margin-bottom:10px}
+.row{break-inside:avoid;padding:6px 2px}.row:hover{background:none}
+.dt{width:38px;height:42px}.dt b{font-size:15pt}
+.table{font-size:9.5pt}.table th,.table td{padding:6px 8px 6px 0}.table tr{break-inside:avoid}.table thead{display:table-header-group}
+.table a{color:#1c2733;text-decoration:none}
+.wheel{display:block}.wheelcard{padding:8px;margin-bottom:12px;break-inside:avoid}.fig{max-width:118mm}
+.mhead h2{font-size:15pt}.mgrp{break-after:avoid}
+#v-oversigt .grid2,#v-oversigt .horizon{break-inside:auto}
+}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="side">
-  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.26<br>Udviklet af RH 🤓</span></div></a>
+  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.27<br>Udviklet af RH 🤓</span></div></a>
   <nav class="nav" id="nav"></nav>
   <button class="sync warn" id="sync" >Database-indstillinger</button>
 </aside>
 <main>
-  <header class="top"><div><h1 id="vtitle">Overblik</h1><p id="vsub"></p></div>
-    <div class="acts"><button class="btn" id="btnSave">Gem i Excel</button><button class="btn ghost" id="btnImport">Importér Excel</button><button class="btn ghost" id="btnExport">Eksportér Excel</button><button class="btn pri" id="btnNew">+ Opret</button></div>
+  <header class="top"><div><h1 id="vtitle">Overblik</h1><p id="vsub"></p><p id="psub" class="ponly"></p></div>
+    <div class="acts"><button class="btn" id="btnSave">Gem i Excel</button><button class="btn ghost" id="btnPrint" title="Udskriv eller gem som PDF">Udskriv</button><button class="btn ghost" id="btnImport">Importér Excel</button><button class="btn ghost" id="btnExport">Eksportér Excel</button><button class="btn pri" id="btnNew">+ Opret</button></div>
   </header>
   <div class="wrap">
     <div class="banner" id="banner"></div>
@@ -785,6 +811,11 @@ $('#rNew').onclick=()=>openEditor(VIEWS.find(v=>v[0]===curView)?.[2]||'item',nul
 $('#btnImport').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)readFile(f)};
 $('#btnExport').onclick=doExport;
+$('#btnPrint').onclick=()=>{const t=today(),[y,m,d]=parts(t);let what='';
+  if(curView==='aarshjul')what=wMonth===0?`Hele ${wYear}`:`${MON[wMonth-1]} ${wYear}`;
+  else if(!['oversigt'].includes(curView)){const q=$('#rSearch').value.trim(),f=[$('#rMun')?.hidden?'':$('#rMun')?.value,$('#rYear')?.hidden?'':$('#rYear')?.value].filter(Boolean);what=[...f,q?`søgning: "${q}"`:''].filter(Boolean).join(', ')}
+  $('#psub').textContent=`Redaktionelt Årshjul${what?' · '+what:''} · udskrevet ${d}. ${MON[m-1]} ${y}`;
+  try{window.print()}catch(e){toast('Udskrift er ikke tilgængelig her',1)}};
 $('#yPrev').onclick=()=>{wYear--;renderWheel()};$('#yNext').onclick=()=>{wYear++;renderWheel()};
 $('#yNow').onclick=()=>{wYear=+today().slice(0,4);wMonth=+today().slice(5,7);renderWheel()};
 $('#wSearch').oninput=renderWheel;$('#rSearch').oninput=renderRegister;$('#rMun').onchange=renderRegister;$('#rYear').onchange=renderRegister;$('#rSort').onchange=e=>{const k=curView,v=e.target.value;if(!v)delete sortState[k];else{const[i,dir]=v.split(':');sortState[k]={i:+i,dir}}renderRegister()};$('#fGroup').onchange=renderDash;$('#fArea').onchange=renderDash;
