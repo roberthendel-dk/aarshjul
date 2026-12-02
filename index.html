@@ -115,7 +115,7 @@ textarea.inp{padding:10px 12px;min-height:96px;resize:vertical;width:100%}
 .cov h3{font-size:15px;padding:12px 2px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}.cov h3 small{color:var(--muted);font-weight:500}
 .covr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.covr:last-of-type{border-bottom:0}.covr .row{border:0;flex:1}.covr a{color:var(--blue);font-weight:600;padding:0 6px}
 .cov>.btn{margin-top:8px;min-height:38px;border-color:var(--line);color:var(--ink)}
-.formh{font-size:15px;color:var(--muted);font-weight:600;margin:20px 2px 8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel);padding:4px;border-radius:12px;margin-bottom:14px}.seg button{min-height:40px;border:0;border-radius:9px;background:none;font-weight:600;cursor:pointer;color:var(--muted)}.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}.filebox{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.formh{font-size:15px;color:var(--muted);font-weight:600;margin:20px 2px 8px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:10px;z-index:40;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;box-shadow:var(--shadow);font-weight:500}.toast.on{opacity:1;transform:translate(-50%,0)}.toast.err{background:var(--red);color:var(--on)}
 .banner{background:light-dark(#fdf6e3,#2e2716);color:light-dark(#6b5312,#e9cf8a);border-radius:10px;padding:10px 14px;margin-bottom:18px;display:none;font-size:14.5px}.banner.on{display:block}
 .imp table{width:100%;font-size:15px;border-collapse:collapse}.imp td{padding:8px 0;border-bottom:1px solid var(--line)}.imp td+td{text-align:right;font-weight:700}
@@ -132,7 +132,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <div class="app">
 <aside class="side">
-  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.23<br>Udviklet af RH 🤓</span></div></a>
+  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.24<br>Udviklet af RH 🤓</span></div></a>
   <nav class="nav" id="nav"></nav>
   <button class="sync warn" id="sync" >Database-indstillinger</button>
 </aside>
@@ -278,7 +278,16 @@ const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.
 const safe=s=>String(s).replace(/[^A-Za-z0-9_.~:@+-]/g,'_').slice(0,150)||'x';
 const keyOf=e=>e.kind+'~'+safe(e.id);
 const newId=p=>p+'-'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
-let cfg=Object.assign({appKey:'',path:'/Redaktionelt_Aarshjul.xlsx'},LS.get('aarshjul-cfg',{}));
+let cfg=Object.assign({appKey:'',path:'/Redaktionelt_Aarshjul.xlsx',mode:'dropbox'},LS.get('aarshjul-cfg',{}));
+/* Lokal fil (File System Access API: Chrome og Edge) */
+const fsOK='showOpenFilePicker' in window&&'showSaveFilePicker' in window;
+let fh=null,filePerm='none';
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('aarshjul',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('kv',mode),r=fn(t.objectStore('kv'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
+  return{get:k=>tx('readonly',s=>s.get(k)).catch(()=>null),set:(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>null),del:k=>tx('readwrite',s=>s.delete(k)).catch(()=>null)}})();
+const isLocal=()=>cfg.mode==='local';
+const connected=()=>isLocal()?!!fh&&filePerm==='granted':!!tok;
+const where=()=>isLocal()?(fh?fh.name:'den lokale fil'):'Dropbox';
 const appKey=()=>DROPBOX_APP_KEY||cfg.appKey;
 let tok=LS.get('aarshjul-dbx',null);
 let entries=new Map(LS.get('aarshjul-v2',[]).filter(e=>e&&KINDS[e.kind]).map(e=>[keyOf(e),e]));
@@ -290,7 +299,7 @@ function persist(){LS.set('aarshjul-v2',[...entries.values()]);LS.set('aarshjul-
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function putEntry(e,quiet){const o=JSON.parse(JSON.stringify(e));o.updated=today();const k=keyOf(o);entries.set(k,o);pending.set(k,o);persist();if(!quiet)render();scheduleSave();return true}
 async function removeEntry(e){const k=keyOf(e);entries.delete(k);pending.set(k,null);persist();render();scheduleSave();return true}
-function scheduleSave(){updateSync();if(!tok)return;clearTimeout(saveTimer);saveTimer=setTimeout(syncNow,700)}
+function scheduleSave(){updateSync();if(!connected())return;clearTimeout(saveTimer);saveTimer=setTimeout(syncNow,700)}
 
 /* Dropbox: OAuth med PKCE (ingen server nødvendig) */
 const redirectUri=()=>location.origin+location.pathname.replace(/index\.html$/,'');
@@ -326,20 +335,36 @@ async function dbx(url,arg,body,json,retried){
   if(r.status===429||r.status>=500){await sleep(1500);if(!retried)return dbx(url,arg,body,json,true)}
   if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(/scope/i.test(t)?'Dropbox-appen mangler tilladelserne files.content.read og files.content.write':'Dropbox svarede '+r.status)}
   return r}
-async function pull(){
+async function pullD(){
   try{const r=await dbx('https://content.dropboxapi.com/2/files/download',{path:cfg.path});
     let meta={};try{meta=JSON.parse(r.headers.get('Dropbox-API-Result')||'{}')}catch(e){}
     const buf=await r.arrayBuffer();
     if(!meta.rev){const m=await dbx('https://api.dropboxapi.com/2/files/get_metadata',{path:cfg.path},null,true);meta=await m.json()}
     return{wb:XLSX.read(buf,{type:'array'}),rev:meta.rev}}
   catch(e){if(/not_found/.test(e.summary||''))return{wb:null,rev:null};throw e}}
-async function push(wb,r){
+async function pushD(wb,r){
   const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});
   const res=await dbx('https://content.dropboxapi.com/2/files/upload',{path:cfg.path,mode:r?{'.tag':'update',update:r}:{'.tag':'add'},autorename:false,mute:true,strict_conflict:true},new Blob([data]));
   return(await res.json()).rev}
+const fileRev=f=>f.lastModified+':'+f.size;
+async function pullL(){const f=await fh.getFile();if(!f.size)return{wb:null,rev:fileRev(f)};return{wb:XLSX.read(await f.arrayBuffer(),{type:'array'}),rev:fileRev(f)}}
+async function pushL(wb,r){const f=await fh.getFile();if(r&&fileRev(f)!==r&&f.size)throw Object.assign(new Error('Filen er ændret'),{summary:'conflict'});
+  const w=await fh.createWritable();await w.write(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]));await w.close();return fileRev(await fh.getFile())}
+const pull=()=>isLocal()?pullL():pullD(),push=(wb,r)=>isLocal()?pushL(wb,r):pushD(wb,r);
+async function loadLocalHandle(){if(!fsOK)return;fh=await idb.get('fileHandle');if(!fh){filePerm='none';return}
+  try{filePerm=await fh.queryPermission({mode:'readwrite'})}catch(e){filePerm='prompt'}}
+async function grantLocal(){if(!fh)return false;try{filePerm=await fh.requestPermission({mode:'readwrite'})}catch(e){filePerm='prompt'}updateSync();if(filePerm==='granted'){syncErr='';syncNow();return true}toast('Appen fik ikke adgang til filen',1);return false}
+async function useHandle(h,isNew){fh=h;await idb.set('fileHandle',h);
+  try{filePerm=await h.queryPermission({mode:'readwrite'});if(filePerm!=='granted')filePerm=await h.requestPermission({mode:'readwrite'})}catch(e){filePerm='prompt'}
+  if(!isLocal()||isNew){pending=new Map([...entries].concat([...pending]))}
+  cfg={...cfg,mode:'local'};LS.set('aarshjul-cfg',cfg);rev=null;syncErr='';persist();closeEditor();
+  if(filePerm==='granted'){toast('Gemmer i '+h.name);syncNow()}else{updateSync();toast('Giv appen adgang til filen for at gemme i den',1)}}
+async function pickLocal(){try{const[h]=await showOpenFilePicker({types:[{description:'Excel-fil',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}],multiple:false});await useHandle(h,false)}catch(e){if(e?.name!=='AbortError')toast('Filen kunne ikke åbnes: '+e.message,1)}}
+async function createLocal(){try{const h=await showSaveFilePicker({suggestedName:'Redaktionelt_Aarshjul.xlsx',types:[{description:'Excel-fil',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});await useHandle(h,true)}catch(e){if(e?.name!=='AbortError')toast('Filen kunne ikke oprettes: '+e.message,1)}}
+async function forgetLocal(){fh=null;filePerm='none';await idb.del('fileHandle');rev=null;updateSync();toast('Appen gemmer ikke længere i den lokale fil')}
 function applyPending(m){for(const[k,v]of pending){if(v===null)m.delete(k);else m.set(k,v)}return m}
 async function syncNow(){
-  if(!tok||!cfg.path)return;if(!window.XLSX){syncErr='Excel-biblioteket kunne ikke indlæses';updateSync();return}
+  if(!connected()||(!isLocal()&&!cfg.path))return;if(!window.XLSX){syncErr='Excel-biblioteket kunne ikke indlæses';updateSync();return}
   if(saving){again=true;return}saving=true;syncErr='';updateSync();
   try{
     for(let i=0;i<5;i++){
@@ -350,10 +375,12 @@ async function syncNow(){
       catch(e){if(/conflict/.test(e.summary||'')&&i<4){await sleep(300+Math.random()*900);continue}throw e}}
     lastSync=new Date();persist();render()}
   catch(e){
-    if(e.auth){tok=null;LS.del('aarshjul-dbx');syncErr='Dropbox-forbindelsen er udløbet. Forbind igen.'}
+    if(isLocal()){if(e?.name==='NotAllowedError'||e?.name==='SecurityError'){filePerm='prompt';syncErr=''}else if(e?.name==='NotFoundError')syncErr='Den lokale fil findes ikke længere. Vælg den igen under Database-indstillinger.';else if(e?.name==='NoModificationAllowedError')syncErr='Den lokale fil er låst, fx fordi den er åben i Excel. Luk den i Excel, så gemmer appen igen.';else syncErr='Kunne ikke gemme i den lokale fil: '+e.message}
+    else if(e.auth){tok=null;LS.del('aarshjul-dbx');syncErr='Dropbox-forbindelsen er udløbet. Forbind igen.'}
     else if(e instanceof TypeError)syncErr='Ingen forbindelse til Dropbox. Ændringer gemmes, når forbindelsen er tilbage.';
     else syncErr='Kunne ikke gemme i Dropbox: '+e.message}
   finally{saving=false;updateSync();if(again){again=false;syncNow()}}}
+function connectCurrent(){if(isLocal()){if(fh&&fsOK)grantLocal();else openSettings('local')}else connect()}
 function disconnect(){tok=null;LS.del('aarshjul-dbx');rev=null;updateSync();toast('Forbindelsen til Dropbox er afbrudt i denne browser')}
 
 /* ---------- occurrences ---------- */
@@ -632,7 +659,7 @@ async function readFile(file){
     importList=list;const counts=Object.keys(KINDS).map(k=>[k,list.filter(e=>e.kind===k)]).filter(x=>x[1].length);
     const exists=list.filter(e=>entries.has(keyOf(e))).length;
     editing=null;$('#dTitle').textContent='Importér fra Excel';
-    $('#dBody').innerHTML=`<p><b>${esc(file.name)}</b></p><div class="imp"><table>${counts.map(([k,l])=>`<tr><td>${KINDS[k].label}</td><td>${l.length}</td></tr>`).join('')}</table></div><p class="hint">${exists?`${exists} poster findes allerede og bliver opdateret. `:''}Posterne lægges ind i årshjulet${tok?' og gemmes i Excel-filen på Dropbox':''}.</p>`;
+    $('#dBody').innerHTML=`<p><b>${esc(file.name)}</b></p><div class="imp"><table>${counts.map(([k,l])=>`<tr><td>${KINDS[k].label}</td><td>${l.length}</td></tr>`).join('')}</table></div><p class="hint">${exists?`${exists} poster findes allerede og bliver opdateret. `:''}Posterne lægges ind i årshjulet${connected()?(isLocal()?' og gemmes i '+esc(where()):' og gemmes i Excel-filen på Dropbox'):''}.</p>`;
     $('#dFoot').innerHTML=`<span></span><span class="acts"><button class="btn ghost" id="dCancel">Annullér</button><button class="btn pri" id="dImport">Importér ${list.length} poster</button></span>`;
     showDrawer()}catch(err){toast('Filen kunne ikke læses: '+err.message,1)}}
 async function doImport(){if(!importList)return;for(const e of importList)await putEntry(e,1);const n=importList.length;importList=null;closeEditor();render();toast(`${n} poster importeret`)}
@@ -672,46 +699,62 @@ async function planSave(){const v=id=>$(id).value.trim();
   const days=Math.max(0,+v('#p_days')||0);
   for(const d of dates)await putEntry({kind:'meeting',id:newId('POL'),title:v('#p_title'),body:$('#p_body').value,municipality:v('#p_mun'),time:v('#p_time'),place:v('#p_place'),owner:v('#p_owner'),date:d,agenda:days?addDays(d,-days):'',status:'Skal gennemgås',priority:'Mellem'},1);
   closeEditor();render();toast(`${dates.length} ${dates.length===1?'møde':'møder'} oprettet`)}
-function openSettings(){
-  editing=null;$('#dTitle').textContent='Database-indstillinger';
+function openSettings(tab){
+  editing=null;const m=tab||cfg.mode||'dropbox';$('#dTitle').textContent='Database-indstillinger';
   $('#dBody').innerHTML=`<p style="margin:0 0 14px"><b>${esc(syncText())}</b></p>
-  <form class="form" id="sform">
+  <div class="seg" role="radiogroup" aria-label="Hvor skal data gemmes">
+   <button type="button" role="radio" aria-checked="${m==='dropbox'}" class="${m==='dropbox'?'on':''}" data-src="dropbox">Excel-fil på Dropbox</button>
+   <button type="button" role="radio" aria-checked="${m==='local'}" class="${m==='local'?'on':''}" data-src="local">Lokal Excel-fil</button>
+  </div>
+  ${m==='dropbox'?`<form class="form" id="sform">
    ${DROPBOX_APP_KEY?'':`<div class="fld full"><label for="sKey">Dropbox App key</label><input class="inp" id="sKey" value="${esc(appKey())}"></div>`}
    <div class="fld full"><label for="sPath">Sti til Excel-filen i Dropbox</label><input class="inp" id="sPath" value="${esc(cfg.path)}" placeholder="/Redaktion/Redaktionelt_Aarshjul.xlsx"></div>
   </form>
-  <p class="hint">Stien skal starte med / og pege på en fil i en mappe, som alle på redaktionen har adgang til. Findes filen ikke, opretter appen den.</p>
-  `;
-  $('#dFoot').innerHTML=`<span>${tok?'<button class="btn danger" id="sOff">Afbryd forbindelse</button>':''}</span><span class="acts">${tok?'<button class="btn ghost" id="sSync">Synkronisér nu</button>':''}<button class="btn pri" id="sSave">${tok?'Gem':'Gem og forbind'}</button></span>`;
+  <p class="hint">Stien skal starte med / og pege på en fil i en mappe, som alle på redaktionen har adgang til. Findes filen ikke, opretter appen den.</p>`
+  :fsOK?`<div class="form">
+   <div class="fld full"><label>Fil</label><div class="filebox">${fh?`<b>${esc(fh.name)}</b><span class="fh">${isLocal()?(filePerm==='granted'?'Appen gemmer i denne fil':'Appen mangler adgang til filen'):'Valgt tidligere, men ikke i brug'}</span>`:'<span class="fh">Ingen fil valgt</span>'}</div></div>
+   <div class="fld full acts"><button type="button" class="btn" id="lPick">Vælg eksisterende fil</button><button type="button" class="btn" id="lNew">Opret ny fil</button>${fh&&isLocal()&&filePerm!=='granted'?'<button type="button" class="btn plan" id="lGrant">Giv adgang</button>':''}</div>
+  </div>
+  <p class="hint">Filen ligger kun på denne computer, og andre kan ikke se ændringerne, medmindre filen ligger i en delt mappe. Appen gemmer automatisk i filen, mens den er åben. Luk filen i Excel, mens appen gemmer, ellers kan den være låst.</p>`
+  :`<p class="hint">Din browser kan ikke gemme direkte i en lokal fil. Brug Chrome eller Edge, eller gem via Dropbox. Du kan altid hente en kopi med "Eksportér Excel".</p>`}`;
+  const local=m==='local';
+  $('#dFoot').innerHTML=local?`<span>${fh&&isLocal()?'<button class="btn danger" id="lForget">Glem filen</button>':''}</span><span class="acts">${connected()?'<button class="btn ghost" id="sSync">Synkronisér nu</button>':''}<button class="btn ghost" id="dCancel">Luk</button></span>`
+    :`<span>${tok&&!isLocal()?'<button class="btn danger" id="sOff">Afbryd forbindelse</button>':''}</span><span class="acts">${tok&&!isLocal()?'<button class="btn ghost" id="sSync">Synkronisér nu</button>':''}<button class="btn pri" id="sSave">${tok?(isLocal()?'Skift til Dropbox':'Gem'):'Gem og forbind'}</button></span>`;
   showDrawer()}
 function saveSettings(){
   const key=$('#sKey')?$('#sKey').value.trim():cfg.appKey;let p=$('#sPath').value.trim();if(p&&!p.startsWith('/'))p='/'+p;
   if(!p||!/\.xlsx$/i.test(p)){toast('Stien skal ende på .xlsx',1);return}
-  const changed=p!==cfg.path;cfg={appKey:key,path:p};LS.set('aarshjul-cfg',cfg);
-  if(changed){rev=null;if(tok)pending=new Map([...entries].concat([...pending]))}
+  const changed=p!==cfg.path||isLocal();cfg={...cfg,appKey:key,path:p,mode:'dropbox'};LS.set('aarshjul-cfg',cfg);
+  if(changed){rev=null;pending=new Map([...entries].concat([...pending]))}
   persist();closeEditor();if(!tok)connect();else{toast('Indstillinger gemt');syncNow()}}
 
 /* ---------- ui ---------- */
 let tt;function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>t.className='toast',3600)}
 function banner(m){const b=$('#banner');b.textContent=m;b.classList.toggle('on',!!m)}
 const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
-function syncText(){if(syncErr)return syncErr;if(!tok)return'Ikke forbundet til Dropbox'+(pending.size?` · ${pending.size} ændring${pending.size===1?'':'er'} kun i denne browser`:'');if(saving)return'Synkroniserer med Dropbox…';if(pending.size)return`${pending.size} ændring${pending.size===1?'':'er'} venter på at blive gemt`;return lastSync?`Dropbox · gemt ${hm(lastSync)}`:'Dropbox · forbundet'}
+function syncText(){if(syncErr)return syncErr;const n=pending.size?` · ${pending.size} ændring${pending.size===1?'':'er'} kun i denne browser`:'';
+  if(isLocal()){if(!fsOK)return'Browseren kan ikke gemme i en lokal fil'+n;if(!fh)return'Ingen lokal fil valgt'+n;if(filePerm!=='granted')return`Giv appen adgang til ${fh.name} igen`+n}
+  else if(!tok)return'Ikke forbundet til Dropbox'+n;
+  if(saving)return`Gemmer i ${where()}…`;if(pending.size)return`${pending.size} ændring${pending.size===1?'':'er'} venter på at blive gemt`;return lastSync?`${where()} · gemt ${hm(lastSync)}`:`${where()} · forbundet`}
 function updateSync(){
   const sb=$('#btnSave');if(sb){let t,c,ti;
-    if(!tok){t='Forbind Dropbox';c='plan';ti='Forbind til Excel-filen på Dropbox, så ændringer gemmes automatisk'}
-    else if(saving){t='Gemmer…';c='';ti='Gemmer i Excel-filen på Dropbox'}
+    if(!connected()){if(isLocal()){t=fh&&fsOK?'Åbn lokal fil':'Vælg lokal fil';ti=fh?'Giv appen adgang til '+fh.name+' igen':'Vælg den Excel-fil, appen skal gemme i'}else{t='Forbind Dropbox';ti='Forbind til Excel-filen på Dropbox, så ændringer gemmes automatisk'}c='plan'}
+    else if(saving){t='Gemmer…';c='';ti='Gemmer i '+where()}
     else if(syncErr){t='Gem igen';c='danger';ti=syncErr}
     else if(pending.size){t=`Gem i Excel (${pending.size})`;c='plan';ti='Gem ændringerne i Excel-filen nu'}
-    else{t=lastSync?`✓ Gemt ${hm(lastSync)}`:'✓ Gemt i Excel';c='ok';ti='Alt er gemt i Excel-filen. Klik for at hente kollegernes seneste ændringer.'}
+    else{t=lastSync?`✓ Gemt ${hm(lastSync)}`:'✓ Gemt i Excel';c='ok';ti=isLocal()?'Alt er gemt i '+where()+'. Klik for at læse filen igen.':'Alt er gemt i Excel-filen. Klik for at hente kollegernes seneste ændringer.'}
     sb.textContent=t;sb.className='btn '+c;sb.title=ti;sb.setAttribute('aria-busy',saving?'true':'false')}
-  const s=$('#sync');s.textContent='Database-indstillinger';s.title=syncText();s.setAttribute('aria-label','Database-indstillinger. '+syncText());s.className='sync'+(syncErr?' bad':(!tok||saving||pending.size)?' warn':'');
-  const b=$('#banner');if(!tok){b.textContent='Ændringer gemmes kun i denne browser, indtil du forbinder til Excel-filen på Dropbox.';b.classList.add('on')}else if(syncErr){b.textContent=syncErr;b.classList.add('on')}else b.classList.remove('on')}
+  const s=$('#sync');s.textContent='Database-indstillinger';s.title=syncText();s.setAttribute('aria-label','Database-indstillinger. '+syncText());s.className='sync'+(syncErr?' bad':(!connected()||saving||pending.size)?' warn':'');
+  const b=$('#banner');if(!connected()){b.textContent=isLocal()?(fh&&fsOK?`Ændringer gemmes kun i denne browser, indtil du giver appen adgang til ${fh.name} igen. Tryk "Åbn lokal fil".`:'Ændringer gemmes kun i denne browser, indtil du vælger en lokal Excel-fil under Database-indstillinger.'):'Ændringer gemmes kun i denne browser, indtil du forbinder til Excel-filen på Dropbox.';b.classList.add('on')}else if(syncErr){b.textContent=syncErr;b.classList.add('on')}else b.classList.remove('on')}
 function showDrawer(){$('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').setAttribute('aria-hidden','false')}
 function openKey(k,y){const e=entries.get(k);if(e)openEditor(e.kind,e,{},y?+y:null)}
 document.addEventListener('click',e=>{
   const r=e.target.closest('[data-key]');if(r&&!e.target.closest('a')){openKey(r.dataset.key,r.dataset.y);return}
   const id=e.target.closest('button')?.id;
   if(id==='dClose'||id==='dCancel'||e.target.id==='scrim'){importList=null;closeEditor()}
-  else if(id==='btnSave'){if(!tok)connect();else{clearTimeout(saveTimer);syncNow()}}
+  else if(id==='btnSave'){if(!connected())connectCurrent();else{clearTimeout(saveTimer);syncNow()}}
+  else if(e.target.closest('[data-src]'))openSettings(e.target.closest('[data-src]').dataset.src);
+  else if(id==='lPick')pickLocal();else if(id==='lNew')createLocal();else if(id==='lGrant')grantLocal();else if(id==='lForget'){forgetLocal();closeEditor()}
   else if(id==='sync'||id==='bConnect'&&appKey()===''){openSettings()}
   else if(id==='bConnect')connect();
   else if(id==='sSave')saveSettings();
@@ -733,7 +776,7 @@ document.addEventListener('click',e=>{
   const m=e.target.closest('[data-m]');if(m){wMonth=+m.dataset.m;renderWheel()}
   const g=e.target.closest('[data-g]');if(g){off.has(g.dataset.g)?off.delete(g.dataset.g):off.add(g.dataset.g);renderWheel()}
 });
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(tok){clearTimeout(saveTimer);syncNow()}else connect();return}if(e.key==='Escape'&&$('#drawer').classList.contains('on')){importList=null;closeEditor()}if(e.key==='Enter'&&e.target.matches('tr[data-key]'))openKey(e.target.dataset.key,e.target.dataset.y)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(connected()){clearTimeout(saveTimer);syncNow()}else connectCurrent();return}if(e.key==='Escape'&&$('#drawer').classList.contains('on')){importList=null;closeEditor()}if(e.key==='Enter'&&e.target.matches('tr[data-key]'))openKey(e.target.dataset.key,e.target.dataset.y)});
 document.addEventListener('change',e=>{if(e.target.id==='refAdd'&&e.target.value){const ids=refIds($('#refsVal').value);if(!ids.includes(e.target.value))ids.push(e.target.value);refsSet(ids);return}if(e.target.id==='kindSel')openEditor(e.target.value,null)});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sform')saveSettings();else saveEditor()});
 $('#btnNew').onclick=()=>{const k=VIEWS.find(v=>v[0]===curView)?.[2]||'item';openEditor(k,null,viewFilter()?{type:viewFilter().type}:curView==='aarshjul'?{date:wMonth===0?(wYear===+today().slice(0,4)?today():iso(wYear,1,1)):iso(wYear,wMonth,wMonth===+today().slice(5,7)&&wYear===+today().slice(0,4)?+today().slice(8):1)}:{})};
@@ -750,12 +793,12 @@ window.addEventListener('hashchange',route);
 
 /* ---------- start ---------- */
 route();updateSync();
-(async()=>{await finishAuth();updateSync();render();if(tok)syncNow()})();
-setInterval(()=>{if(tok&&!document.hidden)syncNow()},60000);
-setInterval(()=>{if(tok&&pending.size&&!saving)syncNow()},15000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&tok&&pending.size){clearTimeout(saveTimer);syncNow()}});
-window.addEventListener('focus',()=>{if(tok)syncNow()});
-window.addEventListener('beforeunload',e=>{if(tok&&(saving||pending.size)){e.preventDefault();e.returnValue=''}});
+(async()=>{await finishAuth();await loadLocalHandle();updateSync();render();if(connected())syncNow()})();
+setInterval(()=>{if(connected()&&!document.hidden)syncNow()},isLocal()?15000:60000);
+setInterval(()=>{if(connected()&&pending.size&&!saving)syncNow()},15000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&connected()&&pending.size){clearTimeout(saveTimer);syncNow()}});
+window.addEventListener('focus',()=>{if(connected())syncNow()});
+window.addEventListener('beforeunload',e=>{if(connected()&&(saving||pending.size)){e.preventDefault();e.returnValue=''}});
 }
 </script>
 <script src="/nav/nav.js" defer></script>
