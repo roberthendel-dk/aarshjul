@@ -31,7 +31,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Gro
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
-.side{background:var(--side);color:var(--side-ink);padding:22px 14px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px}
+.side{background:var(--side);color:var(--side-ink);padding:22px 14px 76px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px}
 .brand{display:flex;gap:11px;align-items:center;padding:0 8px}.brand svg{flex:none}.brand b{display:block;font-size:17px;font-weight:800;line-height:1.15}.brand span{color:var(--side-mute);font-size:13px}
 .nav{display:grid;gap:1px}.nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--side-ink);text-decoration:none;padding:9px 10px;border-radius:9px;min-height:40px;font-size:15px;opacity:.86}
 .nav a:hover{background:var(--side-hi);opacity:1}.nav a.on{background:#fff;color:#17343a;font-weight:700;opacity:1}.nav i{font-style:normal;font-size:12px;color:var(--side-mute);font-variant-numeric:tabular-nums}.nav a.on i{color:#17343a}
@@ -122,6 +122,8 @@ textarea.inp{padding:10px 12px;min-height:96px;resize:vertical;width:100%}
 code{background:var(--panel)!important}
 @media(max-width:1180px){.horizon{grid-template-columns:repeat(2,minmax(0,1fr))}.wheel{grid-template-columns:1fr}.fig{max-width:540px}}
 @media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;padding:12px;gap:10px}.brand{padding:0 4px}.nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}.nav a{flex:none}.nav a:nth-child(2){margin:0}.nav i{display:none}.sync{margin:0}}
+.wrap{padding-bottom:88px}
+@media(max-width:640px){.df{padding-bottom:76px}.toast{bottom:80px}}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.horizon,.grid2,.form{grid-template-columns:1fr}.top{position:static}.months{grid-template-columns:repeat(4,minmax(0,1fr))}#btnImport,#btnExport{display:none}#rSort{display:block;flex:1}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -130,7 +132,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <div class="app">
 <aside class="side">
-  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.16 | Udviklet af RH 🤓</span></div></div>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.17 | Udviklet af RH 🤓</span></div></div>
   <nav class="nav" id="nav"></nav>
   <button class="sync warn" id="sync" title="Dropbox-indstillinger: filsti og forbindelse">Forbinder…</button>
 </aside>
@@ -753,5 +755,6 @@ window.addEventListener('focus',()=>{if(tok)syncNow()});
 window.addEventListener('beforeunload',e=>{if(tok&&(saving||pending.size)){e.preventDefault();e.returnValue=''}});
 }
 </script>
+<script src="/nav/nav.js" defer></script>
 </body>
 </html>
