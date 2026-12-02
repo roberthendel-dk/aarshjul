@@ -86,7 +86,7 @@ textarea.inp{padding:10px 12px;min-height:96px;resize:vertical;width:100%}
 .yearnav{display:flex;align-items:center;gap:8px;margin-bottom:12px}.yearnav b{font-size:28px;font-weight:800;min-width:3.2ch;text-align:center;font-variant-numeric:tabular-nums}
 .months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:14px}
 .months button{min-height:38px;border:1px solid transparent;background:color-mix(in srgb,var(--season) 13%,var(--surface));border-radius:8px;cursor:pointer;font-size:14px;font-weight:600}
-.months button:hover{border-color:var(--season)}.months button.all{grid-column:1/-1;--season:var(--ink);background:var(--surface);border-color:var(--line)}.months button.all.on{background:var(--ink);color:var(--surface)}.mgrp{display:flex;gap:8px;align-items:baseline;font-size:15px;padding:16px 2px 8px;border-bottom:2px solid var(--season);margin-top:4px}.mgrp small{color:var(--muted);font-weight:500}#mList .mgrp:first-child{padding-top:8px}.months button.on{background:var(--season);color:var(--on)}
+.months button:hover{border-color:var(--season)}.months button.all{grid-column:1/-1;margin-top:8px;--season:var(--ink);background:var(--surface);border-color:var(--line)}.months button.all.on{background:var(--ink);color:var(--surface)}.mgrp{display:flex;gap:8px;align-items:baseline;font-size:15px;padding:16px 2px 8px;border-bottom:2px solid var(--season);margin-top:4px}.mgrp small{color:var(--muted);font-weight:500}#mList .mgrp:first-child{padding-top:8px}.months button.on{background:var(--season);color:var(--on)}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .legend button{display:flex;align-items:center;gap:7px;min-height:34px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:0 11px;cursor:pointer;font-size:13.5px}
 .legend button i{width:9px;height:9px;border-radius:50%}.legend button.off{opacity:.45;text-decoration:line-through}
@@ -132,7 +132,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <div class="app">
 <aside class="side">
-  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.24<br>Udviklet af RH 🤓</span></div></a>
+  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.25<br>Udviklet af RH 🤓</span></div></a>
   <nav class="nav" id="nav"></nav>
   <button class="sync warn" id="sync" >Database-indstillinger</button>
 </aside>
