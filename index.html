@@ -26,7 +26,7 @@
 --c-event:var(--red);--c-org:var(--green);--c-person:var(--blue);--c-mark:light-dark(#8a6a12,#d8b452);--c-deadline:var(--ink);--c-pol:light-dark(#7a4bb0,#b99af0);
 --on:light-dark(#fff,#14191e);--r:14px;--shadow:0 1px 2px rgb(20 30 40/.06),0 4px 16px rgb(20 30 40/.05)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
@@ -115,7 +115,7 @@ textarea.inp{padding:10px 12px;min-height:96px;resize:vertical;width:100%}
 .cov h3{font-size:15px;padding:12px 2px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}.cov h3 small{color:var(--muted);font-weight:500}
 .covr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.covr:last-of-type{border-bottom:0}.covr .row{border:0;flex:1}.covr a{color:var(--blue);font-weight:600;padding:0 6px}
 .cov>.btn{margin-top:8px;min-height:38px;border-color:var(--line);color:var(--ink)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel);padding:4px;border-radius:12px;margin-bottom:14px}.seg button{min-height:40px;border:0;border-radius:9px;background:none;font-weight:600;cursor:pointer;color:var(--muted)}.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}.filebox{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.formh{font-size:15px;color:var(--muted);font-weight:600;margin:20px 2px 8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel);padding:4px;border-radius:12px;margin-bottom:14px}.seg button{min-height:40px;border:0;border-radius:9px;background:none;font-weight:600;cursor:pointer;color:var(--muted)}.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}.pathrow{display:flex;gap:8px}.pathrow .inp{flex:1}.picker{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:8px 10px;background:var(--panel);font-size:14px}.crumbs button{all:unset;cursor:pointer;padding:4px 6px;border-radius:6px;font-weight:600}.crumbs button:hover{background:var(--panel2)}.crumbs button:focus-visible{outline:2px solid var(--blue)}.crumbs span{color:var(--muted)}.plist{max-height:260px;overflow:auto}.pitem{display:flex;gap:10px;align-items:center;width:100%;min-height:42px;padding:0 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;font-size:15px}.pitem:hover{background:var(--panel)}.pitem .ico{font-style:normal;color:var(--muted);width:14px}.pitem.file{color:var(--green);font-weight:600}.pitem.file .ico{color:var(--green)}.pfoot{display:flex;justify-content:space-between;gap:8px;padding:8px 10px}.pchoice{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0;display:grid;gap:8px}.pchoice legend{font-size:13px;font-weight:600;color:var(--muted);padding:0 4px}.pchoice label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.pchoice input{margin-top:4px;width:18px;height:18px;accent-color:var(--blue)}.pchoice span{display:grid;gap:2px}.pchoice b{color:var(--ink)}.filebox{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.formh{font-size:15px;color:var(--muted);font-weight:600;margin:20px 2px 8px}
 .toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:10px;z-index:40;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;box-shadow:var(--shadow);font-weight:500}.toast.on{opacity:1;transform:translate(-50%,0)}.toast.err{background:var(--red);color:var(--on)}
 .banner{background:light-dark(#fdf6e3,#2e2716);color:light-dark(#6b5312,#e9cf8a);border-radius:10px;padding:10px 14px;margin-bottom:18px;display:none;font-size:14.5px}.banner.on{display:block}
 .imp table{width:100%;font-size:15px;border-collapse:collapse}.imp td{padding:8px 0;border-bottom:1px solid var(--line)}.imp td+td{text-align:right;font-weight:700}
@@ -159,7 +159,7 @@ body>*:not(.app){display:none!important}
 <body>
 <div class="app">
 <aside class="side">
-  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.27<br>Udviklet af RH 🤓</span></div></a>
+  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.28<br>Udviklet af RH 🤓</span></div></a>
   <nav class="nav" id="nav"></nav>
   <button class="sync warn" id="sync" >Database-indstillinger</button>
 </aside>
@@ -735,7 +735,12 @@ function openSettings(tab){
   </div>
   ${m==='dropbox'?`<form class="form" id="sform">
    ${DROPBOX_APP_KEY?'':`<div class="fld full"><label for="sKey">Dropbox App key</label><input class="inp" id="sKey" value="${esc(appKey())}"></div>`}
-   <div class="fld full"><label for="sPath">Sti til Excel-filen i Dropbox</label><input class="inp" id="sPath" value="${esc(cfg.path)}" placeholder="/Redaktion/Redaktionelt_Aarshjul.xlsx"></div>
+   <div class="fld full"><label for="sPath">Sti til Excel-filen i Dropbox</label><div class="pathrow"><input class="inp" id="sPath" value="${esc(cfg.path)}" placeholder="/Redaktion/Redaktionelt_Aarshjul.xlsx">${tok?'<button type="button" class="btn" id="dbxBrowse">Gennemse</button>':''}</div></div>
+   <div class="fld full" id="dbxPicker" hidden></div>
+   <fieldset class="fld full pchoice" id="pathChoice" hidden><legend>Når der skiftes til en anden fil</legend>
+    <label><input type="radio" name="pmode" value="load" checked> <span><b>Hent indholdet fra den nye fil</b><small class="fh">Årshjulet viser det, der står i den nye fil. Ændringer, der ikke er gemt endnu, kommer med over.</small></span></label>
+    <label><input type="radio" name="pmode" value="move"> <span><b>Flyt årshjulets data over i den nye fil</b><small class="fh">Alt, hvad årshjulet viser nu, gemmes i den nye fil og flettes med det, der eventuelt står der i forvejen.</small></span></label>
+   </fieldset>
   </form>
   <p class="hint">Stien skal starte med / og pege på en fil i en mappe, som alle på redaktionen har adgang til. Findes filen ikke, opretter appen den.</p>`
   :fsOK?`<div class="form">
@@ -748,11 +753,26 @@ function openSettings(tab){
   $('#dFoot').innerHTML=local?`<span>${fh&&isLocal()?'<button class="btn danger" id="lForget">Glem filen</button>':''}</span><span class="acts">${connected()?'<button class="btn ghost" id="sSync">Synkronisér nu</button>':''}<button class="btn ghost" id="dCancel">Luk</button></span>`
     :`<span>${tok&&!isLocal()?'<button class="btn danger" id="sOff">Afbryd forbindelse</button>':''}</span><span class="acts">${tok&&!isLocal()?'<button class="btn ghost" id="sSync">Synkronisér nu</button>':''}<button class="btn pri" id="sSave">${tok?(isLocal()?'Skift til Dropbox':'Gem'):'Gem og forbind'}</button></span>`;
   showDrawer()}
+let pickPath='';
+async function listFolder(path){const out=[];let r=await fetch('https://api.dropboxapi.com/2/files/list_folder',{method:'POST',headers:{Authorization:'Bearer '+await access(),'Content-Type':'application/json'},body:JSON.stringify({path,limit:2000})});
+  for(;;){const j=await r.json().catch(()=>({}));if(!r.ok){const t=JSON.stringify(j);throw Object.assign(new Error(/missing_scope|files\.metadata\.read/.test(t)?'scope':/not_found/.test(t)?'Mappen findes ikke':'Dropbox svarede '+r.status),{scope:/missing_scope|files\.metadata\.read/.test(t)})}
+    out.push(...j.entries);if(!j.has_more)break;r=await fetch('https://api.dropboxapi.com/2/files/list_folder/continue',{method:'POST',headers:{Authorization:'Bearer '+await access(),'Content-Type':'application/json'},body:JSON.stringify({cursor:j.cursor})})}
+  return out}
+async function browse(path){pickPath=path;const el=$('#dbxPicker');el.hidden=false;el.innerHTML='<div class="picker"><div class="empty">Henter mapper…</div></div>';
+  try{const items=(await listFolder(path)).filter(x=>x['.tag']==='folder'||/\.xlsx$/i.test(x.name)).sort((a,b)=>(a['.tag']===b['.tag']?0:a['.tag']==='folder'?-1:1)||a.name.localeCompare(b.name,'da'));
+    const crumbs=['',...path.split('/').filter(Boolean)];
+    el.innerHTML=`<div class="picker"><div class="crumbs">${crumbs.map((c,i)=>`<button type="button" data-dir="${esc(i?'/'+crumbs.slice(1,i+1).join('/'):'')}">${i?esc(c):'Dropbox'}</button>`).join('<span>/</span>')}</div>
+      <div class="plist">${items.length?items.map(x=>x['.tag']==='folder'?`<button type="button" class="pitem" data-dir="${esc(x.path_display)}"><i class="ico">▸</i>${esc(x.name)}</button>`:`<button type="button" class="pitem file" data-file="${esc(x.path_display)}"><i class="ico">▦</i>${esc(x.name)}</button>`).join(''):'<div class="empty">Ingen mapper eller Excel-filer her</div>'}</div>
+      <div class="pfoot"><button type="button" class="btn" data-newhere="${esc(path)}">Ny fil i denne mappe</button><button type="button" class="btn ghost" id="pClose">Luk</button></div></div>`}
+  catch(e){el.innerHTML=`<div class="picker"><p class="hint" style="margin:6px 0">${e.scope?'Dropbox-appen må endnu ikke se mapper. Slå tilladelsen <b>files.metadata.read</b> til under Permissions i Dropbox-appen, og forbind derefter Dropbox igen. Indtil da kan du skrive stien i feltet.':'Kunne ikke hente mapper: '+esc(e.message)}</p>${e.scope?'<button type="button" class="btn" id="pReconnect">Forbind Dropbox igen</button> ':''}<button type="button" class="btn ghost" id="pClose">Luk</button></div>`}}
+function setPickedPath(p){$('#sPath').value=p;$('#dbxPicker').hidden=true;pathChanged();$('#sPath').focus()}
+function pathChanged(){const c=$('#pathChoice');if(!c)return;let p=$('#sPath').value.trim();if(p&&!p.startsWith('/'))p='/'+p;c.hidden=!(tok&&!isLocal()&&p&&p!==cfg.path)}
 function saveSettings(){
   const key=$('#sKey')?$('#sKey').value.trim():cfg.appKey;let p=$('#sPath').value.trim();if(p&&!p.startsWith('/'))p='/'+p;
   if(!p||!/\.xlsx$/i.test(p)){toast('Stien skal ende på .xlsx',1);return}
-  const changed=p!==cfg.path||isLocal();cfg={...cfg,appKey:key,path:p,mode:'dropbox'};LS.set('aarshjul-cfg',cfg);
-  if(changed){rev=null;pending=new Map([...entries].concat([...pending]))}
+  const fromLocal=isLocal(),changed=p!==cfg.path||fromLocal,mv=(document.querySelector('input[name=pmode]:checked')?.value||'load')==='move';
+  cfg={...cfg,appKey:key,path:p,mode:'dropbox'};LS.set('aarshjul-cfg',cfg);
+  if(changed){rev=null;if(fromLocal||mv)pending=new Map([...entries].concat([...pending]));else if(tok){entries=applyPending(new Map());lastSync=null;render()}}
   persist();closeEditor();if(!tok)connect();else{toast('Indstillinger gemt');syncNow()}}
 
 /* ---------- ui ---------- */
@@ -781,6 +801,12 @@ document.addEventListener('click',e=>{
   if(id==='dClose'||id==='dCancel'||e.target.id==='scrim'){importList=null;closeEditor()}
   else if(id==='btnSave'){if(!connected())connectCurrent();else{clearTimeout(saveTimer);syncNow()}}
   else if(e.target.closest('[data-src]'))openSettings(e.target.closest('[data-src]').dataset.src);
+  else if(id==='dbxBrowse'){const p=$('#sPath').value.trim();browse(p.includes('/')?p.slice(0,p.lastIndexOf('/')).replace(/^\/$/,''):'')}
+  else if(e.target.closest('[data-dir]')&&e.target.closest('#dbxPicker'))browse(e.target.closest('[data-dir]').dataset.dir);
+  else if(e.target.closest('[data-file]'))setPickedPath(e.target.closest('[data-file]').dataset.file);
+  else if(e.target.closest('[data-newhere]'))setPickedPath(e.target.closest('[data-newhere]').dataset.newhere+'/Redaktionelt_Aarshjul.xlsx');
+  else if(id==='pClose')$('#dbxPicker').hidden=true;
+  else if(id==='pReconnect'){closeEditor();connect()}
   else if(id==='lPick')pickLocal();else if(id==='lNew')createLocal();else if(id==='lGrant')grantLocal();else if(id==='lForget'){forgetLocal();closeEditor()}
   else if(id==='sync'||id==='bConnect'&&appKey()===''){openSettings()}
   else if(id==='bConnect')connect();
@@ -818,7 +844,7 @@ $('#btnPrint').onclick=()=>{const t=today(),[y,m,d]=parts(t);let what='';
   try{window.print()}catch(e){toast('Udskrift er ikke tilgængelig her',1)}};
 $('#yPrev').onclick=()=>{wYear--;renderWheel()};$('#yNext').onclick=()=>{wYear++;renderWheel()};
 $('#yNow').onclick=()=>{wYear=+today().slice(0,4);wMonth=+today().slice(5,7);renderWheel()};
-$('#wSearch').oninput=renderWheel;$('#rSearch').oninput=renderRegister;$('#rMun').onchange=renderRegister;$('#rYear').onchange=renderRegister;$('#rSort').onchange=e=>{const k=curView,v=e.target.value;if(!v)delete sortState[k];else{const[i,dir]=v.split(':');sortState[k]={i:+i,dir}}renderRegister()};$('#fGroup').onchange=renderDash;$('#fArea').onchange=renderDash;
+$('#wSearch').oninput=renderWheel;$('#rSearch').oninput=renderRegister;document.addEventListener('input',e=>{if(e.target.id==='sPath')pathChanged()});$('#rMun').onchange=renderRegister;$('#rYear').onchange=renderRegister;$('#rSort').onchange=e=>{const k=curView,v=e.target.value;if(!v)delete sortState[k];else{const[i,dir]=v.split(':');sortState[k]={i:+i,dir}}renderRegister()};$('#fGroup').onchange=renderDash;$('#fArea').onchange=renderDash;
 $('#fGroup').innerHTML+=Object.entries(GROUPS).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join('');
 const wheelRO=new ResizeObserver(()=>{if(curView==='aarshjul')renderWheel()});wheelRO.observe($('#fig'));
 window.addEventListener('hashchange',route);
