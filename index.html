@@ -176,7 +176,7 @@ body>*:not(.app){display:none!important}
 <body>
 <div class="app">
 <aside class="side">
-  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.33<br>Udviklet af RH 🤓</span></div></a>
+  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.34<br>Udviklet af RH 🤓</span></div></a>
   <nav class="nav" id="nav"></nav>
   <select class="inp navsel" id="navSel" aria-label="Vælg visning"></select>
   <button class="sync warn" id="sync" >Database-indstillinger</button>
@@ -522,13 +522,13 @@ function renderDash(){
   const late=f.filter(o=>o.due&&o.date<t);
   const guess=win(0,90).filter(o=>o.guess);const act=[...guess,...win(0,30).filter(o=>needsAction(o)&&!o.guess&&(o.kind!=='meeting'||o.agendaOcc))];
   const bd=win(0,90).filter(o=>o.group==='person');
-  $('#k30').textContent=win(0,30).length;$('#kAct').textContent=act.length+late.length;$('#kBday').textContent=bd.length;$('#kLate').textContent=late.length;
-  const n30=win(0,30).length,na=act.length+late.length;
+  $('#k30').textContent=win(0,30).filter(o=>!o.agendaOcc).length;$('#kAct').textContent=act.length+late.length;$('#kBday').textContent=bd.length;$('#kLate').textContent=late.length;
+  const n30=win(0,30).filter(o=>!o.agendaOcc).length,na=act.length+late.length;
   $('#lede').innerHTML=entries.size?`${n30} punkt${n30===1?'':'er'} de næste 30 dage, og ${na} kræver handling.`:'Årshjulet er tomt. Importér jeres Excel-fil eller opret det første punkt.';
   const cap=(arr,n)=>arr.slice(0,n);
   fill('#lAct',[...late.map(o=>row(o,'Overskredet')),...cap(act,12-late.length).map(o=>row(o))],'Intet presserende');
   $('#cAct').textContent=na||'';
-  [['#l14','#c14',0,14],['#l30','#c30',15,30],['#l60','#c60',31,60],['#l90','#c90',61,90]].forEach(([l,c,lo,hi])=>{const w=win(lo,hi);$(c).textContent=w.length||'';fill(l,cap(w,12).map(o=>row(o)))});
+  [['#l14','#c14',0,14],['#l30','#c30',15,30],['#l60','#c60',31,60],['#l90','#c90',61,90]].forEach(([l,c,lo,hi])=>{const w=win(lo,hi).filter(o=>!o.agendaOcc);$(c).textContent=w.length||'';fill(l,cap(w,12).map(o=>row(o)))});
   const ya=addDays(t,-365),yl=[...occ([...entries.values()].filter(e=>e.kind==='item'&&!isRep(e)),addDays(ya,-7),addDays(ya,7)),
     ...all('story').filter(s=>valid(s.date)&&Math.abs(diff(ya,s.date))<=7).map(s=>({date:s.date,title:s.title,type:'Dækning',group:'event',key:keyOf(s),area:s.journalist||'',status:s.platform||''}))].sort((x,y)=>x.date.localeCompare(y.date));
   fill('#lYear',yl.map(o=>row(o)),'Intet registreret for et år siden');
