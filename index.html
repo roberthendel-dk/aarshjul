@@ -141,7 +141,7 @@ html:has(.drawer.on),html:has(.drawer.on) body{overflow:hidden;overscroll-behavi
 @media(max-width:860px),(pointer:coarse){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
 @media(max-width:1160px){.df{padding-bottom:84px}}
 @media(max-width:640px){.df{padding-bottom:76px}.toast{bottom:80px}}
-@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.horizon,.grid2,.form{grid-template-columns:1fr}.top{position:static}.months{grid-template-columns:repeat(4,minmax(0,1fr))}#btnImport,#btnExport{display:none}#rSort{display:block;flex:1}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.horizon,.grid2,.form{grid-template-columns:1fr}.top{position:static}.months{grid-template-columns:repeat(4,minmax(0,1fr))}#btnImport,#btnExport,#btnKK{display:none}#rSort{display:block;flex:1}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .ponly{display:none}
@@ -176,14 +176,14 @@ body>*:not(.app){display:none!important}
 <body>
 <div class="app">
 <aside class="side">
-  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.31<br>Udviklet af RH 🤓</span></div></a>
+  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.32<br>Udviklet af RH 🤓</span></div></a>
   <nav class="nav" id="nav"></nav>
   <select class="inp navsel" id="navSel" aria-label="Vælg visning"></select>
   <button class="sync warn" id="sync" >Database-indstillinger</button>
 </aside>
 <main>
   <header class="top"><div><h1 id="vtitle">Overblik</h1><p id="vsub"></p><p id="psub" class="ponly"></p></div>
-    <div class="acts"><button class="btn" id="btnSave">Gem i Excel</button><button class="btn ghost" id="btnPrint" title="Udskriv eller gem som PDF">Udskriv</button><button class="btn ghost" id="btnImport">Importér Excel</button><button class="btn ghost" id="btnExport">Eksportér Excel</button><button class="btn pri" id="btnNew">+ Opret</button></div>
+    <div class="acts"><button class="btn" id="btnSave">Gem i Excel</button><button class="btn ghost" id="btnPrint" title="Udskriv eller gem som PDF">Udskriv</button><button class="btn ghost" id="btnImport">Importér Excel</button><button class="btn ghost" id="btnExport">Eksportér Excel</button><button class="btn ghost" id="btnKK" title="Begivenheder, møder og mærkedage som en fil, der kan importeres i Kildekartoteket">Til Kildekartotek</button><button class="btn pri" id="btnNew">+ Opret</button></div>
   </header>
   <div class="wrap">
     <div class="banner" id="banner"></div>
@@ -746,6 +746,26 @@ async function readFile(file){
     $('#dFoot').innerHTML=`<span></span><span class="acts"><button class="btn ghost" id="dCancel">Annullér</button><button class="btn pri" id="dImport">Importér ${list.length} poster</button></span>`;
     showDrawer()}catch(err){toast('Filen kunne ikke læses: '+err.message,1)}}
 async function doImport(){if(!importList)return;for(const e of importList)await putEntry(e,1);const n=importList.length;importList=null;closeEditor();render();toast(`${n} poster importeret`)}
+/* 2.32: begivenheder, politiske møder og mærkedage som fil til import i Kildekartoteket (Artikelbank › Begivenheder › Importér fra Årshjul) */
+function kkRaekker(){const ud=[],aar=+today().slice(0,4);
+  const KAT={'Sæsonhistorie':'saeson','Sport':'sport','Politisk frist':'politik','Jubilæum':'andet','Åbning/lancering':'andet','Projekt':'andet','Andet':'andet'};
+  const gent=e=>{if(!isRep(e))return['',''];const n=everyN(e);if(repVaries(e))return['Uregelmæssigt','datoer'];if(repWeekday(e))return n===1?['Hvert år, samme ugedag','aarlig_ugedag']:['Uregelmæssigt','datoer'];return n===1?['Hvert år','aarlig']:n===2?['Hvert 2. år','hvert_2']:n===4?['Hvert 4. år','hvert_4']:['Uregelmæssigt','datoer']};
+  for(const e of all('item')){if(!valid(e.date))continue;const[gt,gk]=gent(e);
+    ud.push({'Årshjul-ID':e.id,Navn:e.title,Type:e.type||'Begivenhed','Kategori (kode)':KAT[e.type]||'','Fra dato':e.date,'Til dato':valid(e.end)&&e.end>e.date?e.end:'',Gentagelse:gt,'Gentagelse (kode)':gk,'Kendte datoer':gk?String(e.dates||''):'',Sted:e.area||'',Kommune:e.multi==='Ja'?'':e.municipality||'','Flere steder':e.multi==='Ja'?'Ja':'',Links:e.links||'','Første gang':e.first||'',Beskrivelse:[e.description,e.angle&&'Vinkel: '+e.angle].filter(Boolean).join('\n\n')})}
+  // Politiske møder: én begivenhed pr. møde og kommune med alle datoerne
+  const grp=new Map();for(const e of all('meeting')){if(!valid(e.date))continue;const k=(e.title||'').trim().toLowerCase()+'|'+(e.municipality||'').trim().toLowerCase();if(!grp.has(k))grp.set(k,[]);grp.get(k).push(e)}
+  for(const ms of grp.values()){ms.sort((a,b)=>a.date.localeCompare(b.date));const f=ms[0];const flere=ms.length>1;
+    ud.push({'Årshjul-ID':ms.map(m=>m.id).join(';'),Navn:f.title,Type:f.body||'Politisk møde','Kategori (kode)':'politik','Fra dato':f.date,'Til dato':'',Gentagelse:flere?'Uregelmæssigt':'','Gentagelse (kode)':flere?'datoer':'','Kendte datoer':flere?ms.slice(1).map(m=>m.date).join(';'):'',Sted:f.place||'',Kommune:f.municipality||'','Flere steder':'',Links:'','Første gang':'',Beskrivelse:''})}
+  // Historiske mærkedage: hvert år på datoen, med første gang = den oprindelige dato
+  for(const e of all('anniversary')){if(!valid(e.date))continue;
+    ud.push({'Årshjul-ID':e.id,Navn:e.title,Type:'Historisk mærkedag','Kategori (kode)':'maerkedag','Fra dato':inYear(aar,e.date),'Til dato':'',Gentagelse:'Hvert år','Gentagelse (kode)':'aarlig','Kendte datoer':'',Sted:e.area||'',Kommune:'','Flere steder':e.area?'':'Ja',Links:'','Første gang':e.date,Beskrivelse:[e.description,e.angle&&'Vinkel: '+e.angle].filter(Boolean).join('\n\n')})}
+  return ud.sort((a,b)=>String(a['Fra dato']).localeCompare(String(b['Fra dato']))||String(a.Navn).localeCompare(String(b.Navn),'da'))}
+function doExportKK(){if(!window.XLSX){toast('Excel-biblioteket kunne ikke indlæses.',1);return}
+  const rows=kkRaekker();if(!rows.length){toast('Der er ingen begivenheder, møder eller mærkedage at eksportere.',1);return}
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Begivenheder');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Om filen'],['Lavet af Redaktionelt Årshjul til import i Kildekartoteket (Artikelbank › Begivenheder › Importér fra Årshjul).'],['Eksporteret',today()],['Begivenheder',rows.length],['Format','kildekartotek-begivenheder-1']]),'Om filen');
+  const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`Aarshjul_til_Kildekartotek_${today()}.xlsx`;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(`${rows.length} begivenheder eksporteret til Kildekartoteket`)}
 function doExport(){
   if(!window.XLSX){toast('Excel-biblioteket kunne ikke indlæses.',1);return}
   const data=XLSX.write(buildWb(entries,null),{bookType:'xlsx',type:'array'});
@@ -892,7 +912,7 @@ $('#btnNew').onclick=()=>{const k=VIEWS.find(v=>v[0]===curView)?.[2]||'item';ope
 $('#rNew').onclick=()=>openEditor(VIEWS.find(v=>v[0]===curView)?.[2]||'item',null,viewFilter()?{type:viewFilter().type}:{});
 $('#btnImport').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)readFile(f)};
-$('#btnExport').onclick=doExport;
+$('#btnExport').onclick=doExport;$('#btnKK').onclick=doExportKK;
 $('#btnPrint').onclick=()=>{const t=today(),[y,m,d]=parts(t);let what='';
   if(curView==='aarshjul')what=wMonth===0?`Hele ${wYear}`:`${MON[wMonth-1]} ${wYear}`;
   else if(!['oversigt'].includes(curView)){const q=$('#rSearch').value.trim(),f=[$('#rMun')?.hidden?'':$('#rMun')?.value,$('#rYear')?.hidden?'':$('#rYear')?.value].filter(Boolean);what=[...f,q?`søgning: "${q}"`:''].filter(Boolean).join(', ')}
