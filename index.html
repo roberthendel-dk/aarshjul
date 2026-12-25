@@ -124,6 +124,18 @@ code{background:var(--panel)!important}
 @media(max-width:1180px){.horizon{grid-template-columns:repeat(2,minmax(0,1fr))}.wheel{grid-template-columns:1fr}.fig{max-width:540px}}
 @media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;padding:12px;gap:10px}.brand{padding:0 4px}.nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}.nav a{flex:none}.nav a:nth-child(2){margin:0}.nav i{display:none}.sync{margin:0}}
 .wrap{padding-bottom:88px}
+/* 2.30: årstal som knap, periode fra i dag, mobilmenu, dialog over tastaturet */
+.ylbl{all:unset;cursor:pointer;font-weight:700;font-size:inherit;border-radius:8px;padding:0 6px}.ylbl:hover{background:var(--panel)}.ylbl:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.yc{cursor:pointer}.yc:hover circle{fill:var(--panel)}
+.perbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:8px 12px;border-radius:10px;background:var(--blue-soft);color:var(--blue);font-weight:600;font-size:15px}
+.perbar select{width:auto;min-height:34px;padding:0 8px}.perbar .m{color:var(--muted);font-weight:400}.perbar .btn{margin-left:auto}
+.navsel{display:none}
+.ovb textarea{width:100%;min-height:300px;font:14px/1.45 inherit;font-family:inherit}.ovb .chk{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 10px}.ovb label{display:inline-flex;gap:6px;align-items:center}
+.drawer{top:var(--vv-top,0px);bottom:auto;height:var(--vv-h,100%)}.scrim{top:var(--vv-top,0px);bottom:auto;height:var(--vv-h,100%)}
+.db{overscroll-behavior:contain}
+html:has(.drawer.on),html:has(.drawer.on) body{overflow:hidden;overscroll-behavior:none}
+@media(max-width:860px){.nav{display:none!important}.navsel{display:block;width:100%;font-weight:600;background:var(--side-hi);color:var(--side-ink);border-color:transparent}}
+@media(max-width:860px),(pointer:coarse){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
 @media(max-width:1160px){.df{padding-bottom:84px}}
 @media(max-width:640px){.df{padding-bottom:76px}.toast{bottom:80px}}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.horizon,.grid2,.form{grid-template-columns:1fr}.top{position:static}.months{grid-template-columns:repeat(4,minmax(0,1fr))}#btnImport,#btnExport{display:none}#rSort{display:block;flex:1}
@@ -132,6 +144,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .ponly{display:none}
 @page{size:A4;margin:13mm 12mm}
 @media print{
+#wPer,#yOvb{display:none!important}
 :root{color-scheme:light}
 html,body{background:#fff!important}
 body{font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -160,8 +173,9 @@ body>*:not(.app){display:none!important}
 <body>
 <div class="app">
 <aside class="side">
-  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.29<br>Udviklet af RH 🤓</span></div></a>
+  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.30<br>Udviklet af RH 🤓</span></div></a>
   <nav class="nav" id="nav"></nav>
+  <select class="inp navsel" id="navSel" aria-label="Vælg visning"></select>
   <button class="sync warn" id="sync" >Database-indstillinger</button>
 </aside>
 <main>
@@ -195,10 +209,11 @@ body>*:not(.app){display:none!important}
       <div class="wheel">
         <div class="wheelcard"><div class="fig" id="fig"><svg id="wsvg" role="img" aria-label="Årshjul"></svg></div></div>
         <div>
-          <div class="yearnav"><button class="btn ghost" id="yPrev" aria-label="Forrige år">‹</button><b id="yLbl"></b><button class="btn ghost" id="yNext" aria-label="Næste år">›</button><button class="btn ghost" id="yNow">I dag</button></div>
+          <div class="yearnav"><button class="btn ghost" id="yPrev" aria-label="Forrige år">‹</button><button type="button" class="ylbl" id="yLbl" data-m="0" title="Vis hele året"></button><button class="btn ghost" id="yNext" aria-label="Næste år">›</button><button class="btn ghost" id="yNow" title="Vis punkter fra i dag og frem">I dag</button><button class="btn ghost" id="yOvb" title="Lav en tekst over det, der vises">Generer overblik</button></div>
           <div class="months" id="mBtns"></div>
           <div class="legend" id="legend"></div>
           <input class="inp" id="wSearch" placeholder="Søg i årshjulet" style="width:100%;margin-bottom:14px">
+          <div class="perbar" id="wPer" hidden></div>
           <div class="monthcard"><div class="mhead"><h2 id="mTitle"></h2><span class="hint" style="margin:0" id="mCount"></span></div>
           <div id="mList"></div></div>
         </div>
@@ -520,6 +535,7 @@ function renderDash(){
 
 /* ---------- wheel ---------- */
 let wYear=+today().slice(0,4),wMonth=+today().slice(5,7),off=new Set();
+let wPer=0,wPerLast=60,wShown={titel:'',liste:[]}; // wPer: antal dage frem fra i dag (0 = måned/år)
 function renderWheel(){
   const svg=$('#wsvg'),S=$('#fig').clientWidth||560,c=S/2,N=diff(iso(wYear,1,1),iso(wYear+1,1,1));
   const q=$('#wSearch').value.trim().toLowerCase();
@@ -540,16 +556,26 @@ function renderWheel(){
       h+=`<path class="dot" data-key="${esc(o.key)}"${o.year?` data-y="${o.year}"`:''} d="M${x1},${y1}A${r*S},${r*S} 0 ${a2-a1>Math.PI?1:0} 1 ${x2},${y2}" style="fill:none;stroke:${col};stroke-width:${dr*2};stroke-linecap:round"><title>${tip}</title></path>`;continue}
     const[x,y]=P(LANES[o.group],ang((diff(iso(wYear,1,1),o.date)+.5)/N));h+=`<circle class="dot" data-key="${esc(o.key)}"${o.year?` data-y="${o.year}"`:''} cx="${x}" cy="${y}" r="${dr}" style="fill:${GROUPS[o.group][1]};stroke:var(--bg);stroke-width:1.5"><title>${tip}</title></circle>`}
   const t=today();
+  if(wPer){const pe=addDays(t,wPer),ys=iso(wYear,1,1),ye=iso(wYear,12,31);if(t<=ye&&pe>=ys){const f1=Math.max(0,diff(ys,t)),f2=Math.min(N,diff(ys,pe)+1),a1=ang(f1/N),a2=ang(f2/N),[x1,y1]=P(.488,a1),[x2,y2]=P(.488,a2);if(f2>f1)h+=`<path d="M${x1},${y1}A${.488*S},${.488*S} 0 ${a2-a1>Math.PI?1:0} 1 ${x2},${y2}" style="fill:none;stroke:var(--blue);stroke-width:${Math.max(5,S*.012)};stroke-linecap:round;opacity:.85" pointer-events="none"><title>Perioden fra i dag</title></path>`}}
   if(+t.slice(0,4)===wYear){const a=ang((diff(iso(wYear,1,1),t)+.5)/N),[x1,y1]=P(.1,a),[x2,y2]=P(.485,a);h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round" pointer-events="none"/><circle cx="${x2}" cy="${y2}" r="${dr*1.1}" fill="var(--red)" pointer-events="none"/>`}
-  h+=`<circle cx="${c}" cy="${c}" r="${S*.095}" style="fill:var(--bg);stroke:var(--ink);stroke-width:2"/><text x="${c}" y="${c-S*.008}" text-anchor="middle" dominant-baseline="middle" style="fill:var(--ink);font-weight:800;font-size:${S*.055}px">${wYear}</text><text x="${c}" y="${c+S*.042}" text-anchor="middle" style="fill:var(--muted);font-size:${Math.max(11,S*.02)}px">${os.length} punkter</text>`;
+  h+=`<g class="yc" data-m="0" role="button" aria-label="Vis hele ${wYear}"><title>Vis hele ${wYear}</title><circle cx="${c}" cy="${c}" r="${S*.095}" style="fill:var(--bg);stroke:var(--ink);stroke-width:2"/><text x="${c}" y="${c-S*.008}" text-anchor="middle" dominant-baseline="middle" style="fill:var(--ink);font-weight:800;font-size:${S*.055}px">${wYear}</text><text x="${c}" y="${c+S*.042}" text-anchor="middle" style="fill:var(--muted);font-size:${Math.max(11,S*.02)}px">${os.length} punkter</text></g>`;
   svg.setAttribute('viewBox',`0 0 ${S} ${S}`);svg.innerHTML=h;
   $('#yLbl').textContent=wYear;
-  $('#mBtns').innerHTML=MS.map((m,i)=>`<button data-m="${i+1}" style="--season:${season(i+1)}" class="${i+1===wMonth?'on':''}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')+`<button data-m="0" class="all ${wMonth===0?'on':''}" aria-pressed="${wMonth===0}">Hele året</button>`;
+  $('#mBtns').innerHTML=MS.map((m,i)=>`<button data-m="${i+1}" style="--season:${season(i+1)}" class="${!wPer&&i+1===wMonth?'on':''}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')+`<button data-m="0" class="all ${!wPer&&wMonth===0?'on':''}" aria-pressed="${!wPer&&wMonth===0}">Hele året</button>`;
+  $('#yNow').setAttribute('aria-pressed',String(!!wPer));$('#yNow').classList.toggle('pri',!!wPer);
   $('#legend').innerHTML=Object.entries(GROUPS).map(([k,[l,col]])=>`<button data-g="${k}" class="${off.has(k)?'off':''}" aria-pressed="${!off.has(k)}"><i style="background:${col}"></i>${l}</button>`).join('');
-  if(wMonth===0){const sm=o=>o.date<iso(wYear,1,1)?1:+o.date.slice(5,7);
+  const perEl=$('#wPer');perEl.hidden=!wPer;
+  if(wPer){const fra=t,til=addDays(t,wPer),q2=q;
+    const pl=occ([...entries.values()],fra,til).filter(o=>!off.has(o.group)&&(!q2||o.title.toLowerCase().includes(q2)||o.area.toLowerCase().includes(q2))).sort((a,b)=>a.date.localeCompare(b.date));
+    perEl.innerHTML=`<span>Fra i dag og</span><select class="inp" id="perSel" aria-label="Antal dage frem">${[14,30,60,90].map(n=>`<option value="${n}" ${n===wPer?'selected':''}>${n} dage frem</option>`).join('')}</select><span class="m">til ${fmt(til)} · ${pl.length} punkt${pl.length===1?'':'er'}</span><button type="button" class="btn ghost" data-m="0">Vis hele året</button>`;
+    $('#mTitle').textContent=`I dag og ${wPer} dage frem`;$('#mCount').textContent=`${pl.length} punkt${pl.length===1?'':'er'}`;
+    const yms=[...new Set(pl.map(o=>o.date.slice(0,7)))];
+    $('#mList').innerHTML=pl.length?yms.map(ym=>{const l=pl.filter(o=>o.date.slice(0,7)===ym),mi=+ym.slice(5,7);return`<h3 class="mgrp" style="--season:${season(mi)}">${MON[mi-1][0].toUpperCase()+MON[mi-1].slice(1)}${+ym.slice(0,4)!==+t.slice(0,4)?' '+ym.slice(0,4):''} <small>${l.length}</small></h3>${l.map(o=>row(o)).join('')}`}).join(''):`<div class="empty">Intet de næste ${wPer} dage</div>`;
+    wShown={titel:`Årshjul: i dag og ${wPer} dage frem`,liste:pl};return}
+  if(wMonth===0){const sm=o=>o.date<iso(wYear,1,1)?1:+o.date.slice(5,7);wShown={titel:`Årshjul ${wYear}`,liste:os};
     $('#mTitle').textContent=`Hele ${wYear}`;$('#mCount').textContent=`${os.length} punkt${os.length===1?'':'er'}`;
     $('#mList').innerHTML=os.length?MON.map((mn,i)=>{const l=os.filter(o=>sm(o)===i+1);return l.length?`<h3 class="mgrp" style="--season:${season(i+1)}">${mn[0].toUpperCase()+mn.slice(1)} <small>${l.length}</small></h3>${l.map(o=>row(o)).join('')}`:''}).join(''):'<div class="empty">Ingen punkter i år</div>'}
-  else{const ml=os.filter(o=>overlaps(o,iso(wYear,wMonth,1),iso(wYear,wMonth,dim(wYear,wMonth))));
+  else{const ml=os.filter(o=>overlaps(o,iso(wYear,wMonth,1),iso(wYear,wMonth,dim(wYear,wMonth))));wShown={titel:`Årshjul ${MON[wMonth-1]} ${wYear}`,liste:ml};
   $('#mTitle').textContent=`${MON[wMonth-1]} ${wYear}`;$('#mCount').textContent=`${ml.length} punkt${ml.length===1?'':'er'}`;
   fill('#mList',ml.map(o=>row(o)),'Ingen punkter i denne måned')}
 }
@@ -591,8 +617,15 @@ function renderRegister(){
     :`<div class="empty">${q?'Ingen match på søgningen.':`Ingen ${curView==='begivenheder'?'begivenheder':curView==='punkter'?'punkter':(K.many||K.label.toLowerCase())} endnu. Opret den første, eller importér fra Excel.`}</div>`;
 }
 
-function renderNav(){$('#nav').innerHTML=VIEWS.map(([id,l,k,f])=>`<a href="#${id}" class="${id===curView?'on':''}">${l}${k?`<i>${all(k).filter(e=>inView(e,f)).length||''}</i>`:''}</a>`).join('')}
-function render(){countStories();renderNav();if(curView==='oversigt')renderDash();else if(curView==='aarshjul')renderWheel();else renderRegister()}
+function renderNav(){$('#navSel').innerHTML=VIEWS.map(([id,l,k,f])=>`<option value="${id}" ${id===curView?'selected':''}>${l}${k?` (${all(k).filter(e=>inView(e,f)).length})`:''}</option>`).join('');$('#nav').innerHTML=VIEWS.map(([id,l,k,f])=>`<a href="#${id}" class="${id===curView?'on':''}">${l}${k?`<i>${all(k).filter(e=>inView(e,f)).length||''}</i>`:''}</a>`).join('')}
+let trykNede=false,renderEfterTryk=false,trykVagt=0;
+function slipTryk(){if(!trykNede)return;trykNede=false;clearTimeout(trykVagt);if(renderEfterTryk){renderEfterTryk=false;setTimeout(render,300)}}
+document.addEventListener('pointerdown',()=>{trykNede=true;clearTimeout(trykVagt);trykVagt=setTimeout(slipTryk,1500)},true);
+document.addEventListener('pointerup',slipTryk,true);document.addEventListener('pointercancel',slipTryk,true);
+/* Siden tegnes ikke om, mens der trykkes (ellers kan et tryk forsvinde), og en fejl i én visning låser ikke appen */
+function render(){if(trykNede){renderEfterTryk=true;return}
+  try{countStories();renderNav();if(curView==='oversigt')renderDash();else if(curView==='aarshjul')renderWheel();else renderRegister()}
+  catch(fejl){console.error('Visningen kunne ikke vises',fejl);const b=$('#banner');b.innerHTML=`<b>Visningen kunne ikke vises.</b> Der skete en fejl i programmet (${esc(String(fejl&&fejl.message||fejl).slice(0,140))}). Dine data er ikke berørt. Prøv en anden visning, eller genindlæs siden.`;b.classList.add('on')}}
 function route(){$('#vsub').textContent=subtitle();if($('#drawer').classList.contains('on')){importList=null;closeEditor()}const h=location.hash.slice(1);curView=VIEWS.some(v=>v[0]===h)?h:'oversigt';const reg=!['oversigt','aarshjul'].includes(curView);
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===(reg?'v-register':'v-'+curView)));
   $('#vtitle').textContent=VIEWS.find(v=>v[0]===curView)[1];$('#rPlan').hidden=curView!=='politik';$('#rMun').hidden=curView!=='politik';$('#rYear').hidden=curView!=='politik';if(reg){$('#rSearch').value='';$('#rSearch').placeholder='Søg i '+$('#vtitle').textContent.toLowerCase()}render()}
@@ -827,7 +860,7 @@ document.addEventListener('click',e=>{
   else if(e.target.closest('[data-rmyr]'))e.target.closest('.yr').remove();
   else if(id==='dImport')doImport();
   else if(id==='dDel'){const b=$('#dDel');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Bekræft sletning';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='Slet'}},4000)}else{const o=editing?.orig;if(o)removeEntry(o).then(ok=>{if(ok){closeEditor();toast('Slettet')}})}}
-  const m=e.target.closest('[data-m]');if(m){wMonth=+m.dataset.m;renderWheel()}
+  const m=e.target.closest('[data-m]');if(m){wMonth=+m.dataset.m;wPer=0;renderWheel()}
   const g=e.target.closest('[data-g]');if(g){off.has(g.dataset.g)?off.delete(g.dataset.g):off.add(g.dataset.g);renderWheel()}
 });
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(connected()){clearTimeout(saveTimer);syncNow()}else connectCurrent();return}if(e.key==='Escape'&&$('#drawer').classList.contains('on')){importList=null;closeEditor()}if(e.key==='Enter'&&e.target.matches('tr[data-key]'))openKey(e.target.dataset.key,e.target.dataset.y)});
@@ -843,12 +876,38 @@ $('#btnPrint').onclick=()=>{const t=today(),[y,m,d]=parts(t);let what='';
   else if(!['oversigt'].includes(curView)){const q=$('#rSearch').value.trim(),f=[$('#rMun')?.hidden?'':$('#rMun')?.value,$('#rYear')?.hidden?'':$('#rYear')?.value].filter(Boolean);what=[...f,q?`søgning: "${q}"`:''].filter(Boolean).join(', ')}
   $('#psub').textContent=`Redaktionelt Årshjul${what?' · '+what:''} · udskrevet ${d}. ${MON[m-1]} ${y}`;
   try{window.print()}catch(e){toast('Udskrift er ikke tilgængelig her',1)}};
-$('#yPrev').onclick=()=>{wYear--;renderWheel()};$('#yNext').onclick=()=>{wYear++;renderWheel()};
-$('#yNow').onclick=()=>{wYear=+today().slice(0,4);wMonth=+today().slice(5,7);renderWheel()};
+$('#yPrev').onclick=()=>{wYear--;wPer=0;renderWheel()};$('#yNext').onclick=()=>{wYear++;wPer=0;renderWheel()};
+$('#yNow').onclick=()=>{wYear=+today().slice(0,4);wMonth=0;wPer=wPerLast;renderWheel()};
+document.addEventListener('change',e=>{if(e.target.id==='perSel'){wPer=wPerLast=+e.target.value;renderWheel()}else if(e.target.id==='navSel'){location.hash='#'+e.target.value}});
+$('#yOvb').onclick=openOverblik;
+/* Generer overblik: tekst over det, der vises i årshjulet, klar til at kopiere */
+function overblikTekst(o){const L=wShown.liste,ud=[wShown.titel.toUpperCase()];const f=[q=>q,$('#wSearch').value.trim()&&`søgning: "${$('#wSearch').value.trim()}"`,off.size&&`skjult: ${[...off].map(g=>GROUPS[g][0].toLowerCase()).join(', ')}`].slice(1).filter(Boolean);if(f.length)ud.push(f.join(' · '));ud.push('');
+  const yms=[...new Set(L.map(x=>x.date.slice(0,7)))],flere=new Set(L.map(x=>x.date.slice(0,4))).size>1;
+  for(const ym of yms){const mi=+ym.slice(5,7);ud.push((MON[mi-1]+(flere?' '+ym.slice(0,4):'')).toUpperCase());
+    for(const x of L.filter(y=>y.date.slice(0,7)===ym)){const d=x.end&&x.end!==x.date?span(x.date,x.end).replace(/ \d{4}$/,''):`${+x.date.slice(8)}. ${MS[mi-1]}`;const ek=[o.type&&(x.type||GROUPS[x.group][0]),o.area&&x.area,x.guess&&'skønnet dato'].filter(Boolean).join(', ');
+      ud.push(`${d}: ${x.title}${ek?` (${ek})`:''}`);
+      if(o.art){const it=entries.get(x.key),y=x.year||+x.date.slice(0,4),ls=(storiesBy[x.key]||[]).filter(s=>!it||storyYear(s,it)===y);for(const s of ls)ud.push(`   – ${s.title}${valid(s.date)?` (${fmt(s.date)})`:''}`)}}
+    ud.push('')}
+  return ud.join('\n').trim()}
+function openOverblik(){if(curView!=='aarshjul')return;if(!wShown.liste.length){toast('Der er intet at lave overblik over i den nuværende visning.',1);return}
+  editing=null;const o={type:1,area:1,art:1};$('#dTitle').textContent='Overblik';
+  $('#dBody').innerHTML=`<div class="ovb"><p class="hint" style="margin-top:0">${esc(wShown.titel)} · ${wShown.liste.length} punkt${wShown.liste.length===1?'':'er'}. Overblikket følger det, du ser i årshjulet (år, måned eller periode, søgning og skjulte grupper).</p><div class="chk"><label><input type="checkbox" id="ovType" checked> Type</label><label><input type="checkbox" id="ovArea" checked> Område</label><label><input type="checkbox" id="ovArt" checked> Artikler</label></div><textarea class="inp" id="ovTekst" readonly aria-label="Overblik"></textarea><p class="hint">Kopiér teksten, og sæt den ind i en e-mail, et dokument eller en besked.</p></div>`;
+  $('#dFoot').innerHTML=`<span></span><span class="acts"><button class="btn ghost" id="ovLuk" type="button">Luk</button><button class="btn pri" id="ovKopi" type="button">Kopiér overblik</button></span>`;
+  const opd=()=>{o.type=$('#ovType').checked;o.area=$('#ovArea').checked;o.art=$('#ovArt').checked;$('#ovTekst').value=overblikTekst(o)};opd();
+  for(const id of ['ovType','ovArea','ovArt'])$('#'+id).onchange=opd;
+  $('#ovLuk').onclick=closeEditor;
+  $('#ovKopi').onclick=async()=>{const t=$('#ovTekst').value;try{await navigator.clipboard.writeText(t);toast('Overblikket er kopieret')}catch(e){$('#ovTekst').select();try{document.execCommand('copy');toast('Overblikket er kopieret')}catch(e2){toast('Markér teksten og kopiér den selv',1)}}};
+  showDrawer()}
 $('#wSearch').oninput=renderWheel;$('#rSearch').oninput=renderRegister;document.addEventListener('input',e=>{if(e.target.id==='sPath')pathChanged()});$('#rMun').onchange=renderRegister;$('#rYear').onchange=renderRegister;$('#rSort').onchange=e=>{const k=curView,v=e.target.value;if(!v)delete sortState[k];else{const[i,dir]=v.split(':');sortState[k]={i:+i,dir}}renderRegister()};$('#fGroup').onchange=renderDash;$('#fArea').onchange=renderDash;
 $('#fGroup').innerHTML+=Object.entries(GROUPS).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join('');
 const wheelRO=new ResizeObserver(()=>{if(curView==='aarshjul')renderWheel()});wheelRO.observe($('#fig'));
 window.addEventListener('hashchange',route);
+
+/* iPhone: dialogen følger den synlige del af skærmen, når tastaturet åbner og lukker */
+if(window.visualViewport){const vv=window.visualViewport;const foelg=()=>{const st=document.documentElement.style;st.setProperty('--vv-top',Math.max(0,vv.offsetTop)+'px');st.setProperty('--vv-h',vv.height+'px')};
+  vv.addEventListener('resize',foelg);vv.addEventListener('scroll',foelg);window.addEventListener('resize',foelg);foelg();
+  document.addEventListener('focusin',e=>{const f=e.target;if(!f.closest||!f.closest('#drawer'))return;for(const t of [60,300,650])setTimeout(()=>{foelg();if(document.activeElement===f)f.scrollIntoView({block:'nearest'})},t)});
+  document.addEventListener('focusout',()=>{for(const t of [100,400])setTimeout(foelg,t)})}
 
 /* ---------- start ---------- */
 route();updateSync();
