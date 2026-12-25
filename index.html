@@ -176,7 +176,7 @@ body>*:not(.app){display:none!important}
 <body>
 <div class="app">
 <aside class="side">
-  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.32<br>Udviklet af RH 🤓</span></div></a>
+  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.33<br>Udviklet af RH 🤓</span></div></a>
   <nav class="nav" id="nav"></nav>
   <select class="inp navsel" id="navSel" aria-label="Vælg visning"></select>
   <button class="sync warn" id="sync" >Database-indstillinger</button>
@@ -544,7 +544,7 @@ const iMun=o=>!wMun||(wMun==='__uden'?!o.mun&&!o.multi:o.multi||o.mun===wMun); /
 function renderWheel(){
   const svg=$('#wsvg'),S=$('#fig').clientWidth||560,c=S/2,N=diff(iso(wYear,1,1),iso(wYear+1,1,1));
   const q=$('#wSearch').value.trim().toLowerCase();
-  const osU=occ([...entries.values()],iso(wYear,1,1),iso(wYear,12,31)).filter(o=>!off.has(o.group)&&(!q||o.title.toLowerCase().includes(q)||o.area.toLowerCase().includes(q)));
+  const osU=occ([...entries.values()],iso(wYear,1,1),iso(wYear,12,31)).filter(o=>!o.agendaOcc&&!off.has(o.group)&&(!q||o.title.toLowerCase().includes(q)||o.area.toLowerCase().includes(q)));
   {const ms=[...new Set(osU.map(o=>o.mun).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'da'));if(wMun&&wMun!=='__uden'&&!ms.includes(wMun))wMun='';const el=$('#wMun');el.hidden=!ms.length;
    el.innerHTML=`<option value="">Alle kommuner</option>${ms.map(k=>`<option value="${esc(k)}" ${k===wMun?'selected':''}>${esc(k)} (${osU.filter(o=>o.mun===k||o.multi).length})</option>`).join('')}<option value="__uden" ${wMun==='__uden'?'selected':''}>Uden kommune</option>`}
   const os=osU.filter(iMun);
@@ -574,7 +574,7 @@ function renderWheel(){
   $('#legend').innerHTML=Object.entries(GROUPS).map(([k,[l,col]])=>`<button data-g="${k}" class="${off.has(k)?'off':''}" aria-pressed="${!off.has(k)}"><i style="background:${col}"></i>${l}</button>`).join('');
   const perEl=$('#wPer');perEl.hidden=!wPer;
   if(wPer){const fra=t,til=addDays(t,wPer),q2=q;
-    const pl=occ([...entries.values()],fra,til).filter(o=>!off.has(o.group)&&iMun(o)&&(!q2||o.title.toLowerCase().includes(q2)||o.area.toLowerCase().includes(q2))).sort((a,b)=>a.date.localeCompare(b.date));
+    const pl=occ([...entries.values()],fra,til).filter(o=>!o.agendaOcc&&!off.has(o.group)&&iMun(o)&&(!q2||o.title.toLowerCase().includes(q2)||o.area.toLowerCase().includes(q2))).sort((a,b)=>a.date.localeCompare(b.date));
     perEl.innerHTML=`<span>Fra i dag og</span><select class="inp" id="perSel" aria-label="Antal dage frem">${[14,30,60,90].map(n=>`<option value="${n}" ${n===wPer?'selected':''}>${n} dage frem</option>`).join('')}</select><span class="m">til ${fmt(til)} · ${pl.length} punkt${pl.length===1?'':'er'}</span><button type="button" class="btn ghost" data-m="0">Vis hele året</button>`;
     $('#mTitle').textContent=`I dag og ${wPer} dage frem`;$('#mCount').textContent=`${pl.length} punkt${pl.length===1?'':'er'}`;
     const yms=[...new Set(pl.map(o=>o.date.slice(0,7)))];
