@@ -133,6 +133,8 @@ code{background:var(--panel)!important}
 .pill.jub{background:var(--blue-soft);color:var(--blue);font-weight:700}
 .plinks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px}.plinks a{font-weight:600;color:var(--blue);text-decoration:none}.plinks a small{color:var(--muted);font-weight:400;margin-left:5px}
 #wMun{width:100%;margin-bottom:10px}
+.inak-valg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted,#667);margin:0 0 10px}.inak-valg[hidden]{display:none}
+.row.inak{opacity:.55}.pill.inak{border-style:dashed}
 .ovb textarea{width:100%;min-height:300px;font:14px/1.45 inherit;font-family:inherit}.ovb .chk{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 10px}.ovb label{display:inline-flex;gap:6px;align-items:center}
 .drawer{top:var(--vv-top,0px);bottom:auto;height:var(--vv-h,100%)}.scrim{top:var(--vv-top,0px);bottom:auto;height:var(--vv-h,100%)}
 .db{overscroll-behavior:contain}
@@ -147,7 +149,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .ponly{display:none}
 @page{size:A4;margin:13mm 12mm}
 @media print{
-#wPer,#yOvb,#wMun{display:none!important}
+#wPer,#yOvb,#wMun,#wInakLbl{display:none!important}
 :root{color-scheme:light}
 html,body{background:#fff!important}
 body{font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -176,7 +178,7 @@ body>*:not(.app){display:none!important}
 <body>
 <div class="app">
 <aside class="side">
-  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.35<br>Udviklet af RH 🤓</span></div></a>
+  <a class="brand" href="#oversigt" title="Gå til overblikket"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke-width="6"><path d="M17 4a13 13 0 0 1 13 13" stroke="#7fa9d6"/><path d="M30 17a13 13 0 0 1-13 13" stroke="#86c76b"/><path d="M17 30A13 13 0 0 1 4 17" stroke="#e9bd4c"/><path d="M4 17A13 13 0 0 1 17 4" stroke="#e38a52"/></g><path d="M17 17 25 8" stroke="#ff7a57" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#fff"/></svg><div><b>Redaktionens hukommelse</b><span>Version 2.36<br>Udviklet af RH 🤓</span></div></a>
   <nav class="nav" id="nav"></nav>
   <select class="inp navsel" id="navSel" aria-label="Vælg visning"></select>
   <button class="sync warn" id="sync" >Database-indstillinger</button>
@@ -216,6 +218,7 @@ body>*:not(.app){display:none!important}
           <div class="months" id="mBtns"></div>
           <div class="legend" id="legend"></div>
           <select class="inp" id="wMun" aria-label="Kommune" hidden></select>
+          <label class="inak-valg" id="wInakLbl" hidden><input type="checkbox" id="wInak"> Vis inaktive (<span id="wInakN">0</span>)</label>
           <input class="inp" id="wSearch" placeholder="Søg i årshjulet" style="width:100%;margin-bottom:14px">
           <div class="perbar" id="wPer" hidden></div>
           <div class="monthcard"><div class="mhead"><h2 id="mTitle"></h2><span class="hint" style="margin:0" id="mCount"></span></div>
@@ -315,6 +318,10 @@ const KINDS={
   fields:[['task','Opgave','text',0,1],['itemId','Begivenhed eller møde','itemref'],['year','Gælder år','number',0,0,'Kun for årligt tilbagevendende begivenheder. Udfyldes automatisk, når opgaven oprettes fra begivenheden.'],['deadline','Deadline','date'],['owner','Ansvarlig','text'],['status','Status','select',['Ikke startet','I gang','Afventer','Færdig','Droppet']],['priority','Prioritet','select',PRI],['note','Note','textarea']],
   cols:[['deadline','Deadline','d'],['task','Opgave','b'],['_item','Begivenhed'],['owner','Ansvarlig'],['status','Status'],['priority','Prioritet']],sort:'deadline'}
 };
+/* 2.36: punkter kan gøres inaktive, når de ikke er relevante lige nu. Gemmes i arket "Punktindstillinger". */
+const INAKTIV_TYPER=['item','meeting','person','org','anniversary'];
+for(const k of INAKTIV_TYPER)KINDS[k].fields.push(['inactive','I årshjulet','select',['Aktiv','Inaktiv'],0,'Inaktiv: punktet skjules i årshjulet og overblikket, indtil du gør det aktivt igen. Intet slettes.']);
+let visInaktive=false;
 const VIEWS=[['oversigt','Overblik'],['aarshjul','Årshjul'],...Object.entries(KINDS).flatMap(([k,K])=>k==='item'?[[K.view,K.label,k],['begivenheder','Begivenheder','item',{type:'Begivenhed',types:['Begivenhed','Sæsonhistorie']}]]:[[K.view,K.label,k]])];
 const viewFilter=()=>VIEWS.find(v=>v[0]===curView)?.[3]||null;
 const inView=(e,f)=>!f||(f.types||[f.type]).includes(e.type||'Begivenhed');
@@ -433,7 +440,7 @@ function disconnect(){tok=null;LS.del('aarshjul-dbx');rev=null;updateSync();toas
 /* ---------- occurrences ---------- */
 function occ(list,from,to){
   const out=[],y0=+from.slice(0,4)-1,y1=+to.slice(0,4);
-  const push=(e,date,title,type,group,extra={})=>{if(valid(date)&&date<=to&&(extra.end||date)>=from)out.push({date,title,type,group,kind:e.kind,key:keyOf(e),area:e.area||'',status:e.status||'',priority:e.priority||'',...extra})};
+  const push=(e,date,title,type,group,extra={})=>{if(valid(date)&&date<=to&&(extra.end||date)>=from)out.push({date,title,type,group,kind:e.kind,key:keyOf(e),area:e.area||'',status:e.status||'',priority:e.priority||'',inactive:e.inactive==='Inaktiv',...extra})};
   for(const e of list){
     switch(e.kind){
     case'item':if(!valid(e.date))break;
@@ -509,12 +516,12 @@ function isoWeek(s){const t=new Date(utc(s));const day=(t.getUTCDay()+6)%7;t.set
 function subtitle(){const t=today(),[y,m,d]=parts(t),w=WDF[WDS[new Date(utc(t)).getUTCDay()]];return`${w[0].toUpperCase()+w.slice(1)} ${d}. ${MON[m-1]} ${y}, uge ${isoWeek(t)}`}
 function row(o,flag){const[y,m,d]=parts(o.date);const g=GROUPS[o.group];const wd=WDS[new Date(Date.UTC(y,m-1,d)).getUTCDay()];
   const meta=[o.type||GROUPS[o.group][0],(o.dur?`${wd}. ${span(o.date,o.end).replace(/ \d{4}$/,'')}, ${o.dur+1} dage`:WDF[wd])+(tidT(o)?' '+tidT(o):''),o.guess?'skønnet dato':'',o.area,o.multi?'Flere steder':o.kind==='item'&&o.mun&&o.mun!==o.area?o.mun+' Kommune':'',o.jub&&o.jub%5?o.jub+' år':''].filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join('');
-  return`<button class="row" data-key="${esc(o.key)}"${o.year?` data-y="${o.year}"`:''}><span class="dt" style="--season:${season(m)}"><b>${d}</b><span>${MS[m-1]}${y!==+today().slice(0,4)?' '+String(y).slice(2):''}</span></span><span class="rt"><span class="t">${flag?`<span class="pill red">${flag}</span>`:''}${running(o)?'<span class="pill red">I gang</span>':''}${o.rep?`<span class="pill" title="Tilbagevendende">↻ ${o.rep>1?'Hvert '+o.rep+'. år':'Årlig'}</span>`:''}${o.guess?'<span class="pill red" title="Datoen er et skøn ud fra sidste år. Skriv årets dato ind på punktet.">Dato?</span>':''}${o.jub&&o.jub%5===0?`<span class="pill jub" title="${o.jub} år siden første gang">${o.jub}-års jubilæum</span>`:''}${o.priority==='Akut'?'<span class="pill red">Akut</span>':o.priority==='Høj'?'<span class="pill">Høj</span>':''}${esc(o.title)}</span><span class="m" style="--dot:${g[1]}">${meta}</span>${(()=>{const c=(o.status&&!(running(o)&&o.status==='I gang')?`<span class="chip st">${esc(o.status)}</span>`:'')+covChips(o);return c?`<span class="chips">${c}</span>`:''})()}</span></button>`}
+  return`<button class="row${o.inactive?' inak':''}" data-key="${esc(o.key)}"${o.year?` data-y="${o.year}"`:''}><span class="dt" style="--season:${season(m)}"><b>${d}</b><span>${MS[m-1]}${y!==+today().slice(0,4)?' '+String(y).slice(2):''}</span></span><span class="rt"><span class="t">${o.inactive?'<span class="pill inak">Inaktiv</span>':''}${flag?`<span class="pill red">${flag}</span>`:''}${running(o)?'<span class="pill red">I gang</span>':''}${o.rep?`<span class="pill" title="Tilbagevendende">↻ ${o.rep>1?'Hvert '+o.rep+'. år':'Årlig'}</span>`:''}${o.guess?'<span class="pill red" title="Datoen er et skøn ud fra sidste år. Skriv årets dato ind på punktet.">Dato?</span>':''}${o.jub&&o.jub%5===0?`<span class="pill jub" title="${o.jub} år siden første gang">${o.jub}-års jubilæum</span>`:''}${o.priority==='Akut'?'<span class="pill red">Akut</span>':o.priority==='Høj'?'<span class="pill">Høj</span>':''}${esc(o.title)}</span><span class="m" style="--dot:${g[1]}">${meta}</span>${(()=>{const c=(o.status&&!(running(o)&&o.status==='I gang')?`<span class="chip st">${esc(o.status)}</span>`:'')+covChips(o);return c?`<span class="chips">${c}</span>`:''})()}</span></button>`}
 const fill=(id,html,empty='Intet her')=>{$(id).innerHTML=html.length?html.join(''):`<div class="empty">${empty}</div>`};
 
 function renderDash(){
   const t=today(),g=$('#fGroup').value,a=$('#fArea').value;
-  const base=occ([...entries.values()],addDays(t,-60),addDays(t,90));
+  const base=occ([...entries.values()],addDays(t,-60),addDays(t,90)).filter(o=>!o.inactive);
   const areas=[...new Set(base.map(o=>o.area).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'da'));
   $('#fArea').innerHTML='<option value="">Alle områder</option>'+areas.map(x=>`<option ${x===a?'selected':''}>${esc(x)}</option>`).join('');
   const f=base.filter(o=>(!g||o.group===g)&&(!a||o.area===a));
@@ -544,7 +551,9 @@ const iMun=o=>!wMun||(wMun==='__uden'?!o.mun&&!o.multi:o.multi||o.mun===wMun); /
 function renderWheel(){
   const svg=$('#wsvg'),S=$('#fig').clientWidth||560,c=S/2,N=diff(iso(wYear,1,1),iso(wYear+1,1,1));
   const q=$('#wSearch').value.trim().toLowerCase();
-  const osU=occ([...entries.values()],iso(wYear,1,1),iso(wYear,12,31)).filter(o=>!o.agendaOcc&&!off.has(o.group)&&(!q||o.title.toLowerCase().includes(q)||o.area.toLowerCase().includes(q)));
+  const osA=occ([...entries.values()],iso(wYear,1,1),iso(wYear,12,31));
+  {const n=osA.filter(o=>o.inactive&&!o.agendaOcc).length;const l=$('#wInakLbl');l.hidden=!n&&!visInaktive;$('#wInakN').textContent=n;$('#wInak').checked=visInaktive}
+  const osU=osA.filter(o=>(visInaktive||!o.inactive)&&!o.agendaOcc&&!off.has(o.group)&&(!q||o.title.toLowerCase().includes(q)||o.area.toLowerCase().includes(q)));
   {const ms=[...new Set(osU.map(o=>o.mun).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'da'));if(wMun&&wMun!=='__uden'&&!ms.includes(wMun))wMun='';const el=$('#wMun');el.hidden=!ms.length;
    el.innerHTML=`<option value="">Alle kommuner</option>${ms.map(k=>`<option value="${esc(k)}" ${k===wMun?'selected':''}>${esc(k)} (${osU.filter(o=>o.mun===k||o.multi).length})</option>`).join('')}<option value="__uden" ${wMun==='__uden'?'selected':''}>Uden kommune</option>`}
   const os=osU.filter(iMun);
@@ -574,7 +583,7 @@ function renderWheel(){
   $('#legend').innerHTML=Object.entries(GROUPS).map(([k,[l,col]])=>`<button data-g="${k}" class="${off.has(k)?'off':''}" aria-pressed="${!off.has(k)}"><i style="background:${col}"></i>${l}</button>`).join('');
   const perEl=$('#wPer');perEl.hidden=!wPer;
   if(wPer){const fra=t,til=addDays(t,wPer),q2=q;
-    const pl=occ([...entries.values()],fra,til).filter(o=>!o.agendaOcc&&!off.has(o.group)&&iMun(o)&&(!q2||o.title.toLowerCase().includes(q2)||o.area.toLowerCase().includes(q2))).sort((a,b)=>a.date.localeCompare(b.date));
+    const pl=occ([...entries.values()],fra,til).filter(o=>(visInaktive||!o.inactive)&&!o.agendaOcc&&!off.has(o.group)&&iMun(o)&&(!q2||o.title.toLowerCase().includes(q2)||o.area.toLowerCase().includes(q2))).sort((a,b)=>a.date.localeCompare(b.date));
     perEl.innerHTML=`<span>Fra i dag og</span><select class="inp" id="perSel" aria-label="Antal dage frem">${[14,30,60,90].map(n=>`<option value="${n}" ${n===wPer?'selected':''}>${n} dage frem</option>`).join('')}</select><span class="m">til ${fmt(til)} · ${pl.length} punkt${pl.length===1?'':'er'}</span><button type="button" class="btn ghost" data-m="0">Vis hele året</button>`;
     $('#mTitle').textContent=`I dag og ${wPer} dage frem`;$('#mCount').textContent=`${pl.length} punkt${pl.length===1?'':'er'}`;
     const yms=[...new Set(pl.map(o=>o.date.slice(0,7)))];
@@ -660,7 +669,7 @@ function openEditor(kind,obj,preset={},year=null){
      const inp=t==='itemrefs'?`<input type="hidden" name="${f}" id="refsVal" value="${esc(val)}"><div class="refs" id="refs">${refIds(val).length?refIds(val).map(refChip).join(''):'<span class="fh">Ikke koblet på noget endnu.</span>'}</div><select class="inp" id="refAdd" aria-label="Kobl på begivenhed eller møde"><option value="">+ Kobl på en begivenhed eller et møde</option>${refOptions([],refIds(val))}</select>`:t==='itemref'?`<select class="inp" id="${id}" name="${f}"><option value="">Intet punkt</option>${refOptions([val])}</select>`:t==='years'?`<div id="yrs">${Object.values(knownDates(v)).sort((x,y)=>x.date.localeCompare(y.date)).map(x=>yrRow(x.date,x.end)).join('')}</div><button type="button" class="btn ghost" id="addYr" style="justify-self:start">+ Tilføj dato for et år</button>`:t==='select'?`<select class="inp" id="${id}" name="${f}">${o.map(x=>`<option ${x===val?'selected':''}>${esc(x)}</option>`).join('')}</select>`:t==='textarea'?`<textarea class="inp" id="${id}" name="${f}">${esc(val)}</textarea>`:`<input class="inp" id="${id}" name="${f}" type="${t}" value="${esc(val)}" ${req?'required':''}>`;
      return`<div class="fld ${t==='textarea'||t==='years'||t==='itemref'||t==='itemrefs'||f==='repeat'?'full':''}"><label for="${id}">${lbl}${req?' <b>*</b>':''}</label>${inp}${hnt?`<small class="fh">${esc(hnt)}</small>`:''}</div>`}).join('')}</form>`+
    (obj?`<p class="hint">ID ${esc(obj.id)}${obj.updated?' · senest ændret '+esc(fmt(obj.updated)):''}${obj.followMade?' · opfølgning er oprettet':''}</p>`:'');
-  $('#dFoot').innerHTML=`<span>${obj?'<button class="btn danger" id="dDel">Slet</button>':''}</span><span class="acts"><button class="btn ghost" id="dCancel">Annullér</button><button class="btn pri" id="dSave">Gem</button></span>`;
+  $('#dFoot').innerHTML=`<span>${obj?'<button class="btn danger" id="dDel">Slet</button>':''}${obj&&INAKTIV_TYPER.includes(kind)?`<button class="btn ghost" id="dInak" type="button" title="${v.inactive==='Inaktiv'?'Vis punktet i årshjulet igen':'Skjul punktet i årshjulet, indtil det er relevant igen. Intet slettes.'}">${v.inactive==='Inaktiv'?'Gør aktiv':'Gør inaktiv'}</button>`:''}</span><span class="acts"><button class="btn ghost" id="dCancel">Annullér</button><button class="btn pri" id="dSave">Gem</button></span>`;
   showDrawer();
   setTimeout(()=>$('#eform [name]')?.focus(),60);
 }
@@ -712,6 +721,7 @@ const SHEETS=[
 const DETALJER=['Punktdetaljer'];
 /* 2.35: start- og sluttidspunkt på begivenheder. Eget ark, "Punkttider", så 2.31–2.34 ikke kan slette dem, når de gemmer Punktdetaljer. */
 const TIDER=['Punkttider'];
+const INDST=['Punktindstillinger'];
 const tidT=o=>{const f=String(o&&o.time||'').replace(':','.'),t=String(o&&o.tend||'').replace(':','.');return f&&t&&t!==f?`kl. ${f}–${t}`:f?`kl. ${f}`:t?`til kl. ${t}`:''};
 const firstYear=e=>{const m=String(e&&e.first||'').match(/^(\d{4})/);return m?+m[1]:0};
 const jubOf=(e,y)=>{const f=firstYear(e);const n=f?y-f:0;return n>0?n:0};
@@ -727,6 +737,7 @@ function parseWb(wb){const m=new Map();
   for(const r of rowsOf(wb,DETALJER)){const e=m.get(keyOf({kind:'item',id:String(pk(r,'Punkt-ID','ID'))}));if(!e)continue;
     const fv=pk(r,'Første gang');e.municipality=String(pk(r,'Kommune'));e.multi=/^ja/i.test(String(pk(r,'Flere steder')))?'Ja':'Nej';e.links=String(pk(r,'Links'));e.first=typeof fv==='number'&&fv>3000?xd(fv):String(fv)}
   for(const r of rowsOf(wb,TIDER)){const e=m.get(keyOf({kind:'item',id:String(pk(r,'Punkt-ID','ID'))}));if(!e)continue;e.time=xt(pk(r,'Starttidspunkt'));e.endtime=xt(pk(r,'Sluttidspunkt'))}
+  for(const r of rowsOf(wb,INDST)){const kind=String(pk(r,'Type'))||'item';const e=m.get(keyOf({kind,id:String(pk(r,'Punkt-ID','ID'))}));if(!e)continue;e.inactive=/^(ja|inaktiv)/i.test(String(pk(r,'Inaktiv')))?'Inaktiv':''}
   return m}
 function buildWb(map,base){const wb=base||XLSX.utils.book_new(),list=[...map.values()];
   for(const[kind,sheet,names,,exp]of SHEETS){
@@ -740,6 +751,9 @@ function buildWb(map,base){const wb=base||XLSX.utils.book_new(),list=[...map.val
   {const tid=list.filter(e=>e.kind==='item'&&(e.time||e.endtime)).sort((a,b)=>String(a.id).localeCompare(String(b.id))).map(e=>({'Punkt-ID':e.id,Titel:e.title||'',Starttidspunkt:e.time||'',Sluttidspunkt:e.endtime||''}));
    const old=wb.Sheets[TIDER[0]];
    if(tid.length||old){const ws=tid.length?XLSX.utils.json_to_sheet(tid):XLSX.utils.aoa_to_sheet([['Punkt-ID','Titel','Starttidspunkt','Sluttidspunkt']]);if(old){ws['!cols']=old['!cols'];wb.Sheets[TIDER[0]]=ws}else XLSX.utils.book_append_sheet(wb,ws,TIDER[0])}}
+  {const ind=list.filter(e=>e.inactive==='Inaktiv').sort((a,b)=>keyOf(a).localeCompare(keyOf(b))).map(e=>({Type:e.kind,'Punkt-ID':e.id,Navn:KINDS[e.kind]?.name(e)||'',Inaktiv:'Ja'}));
+   const old=wb.Sheets[INDST[0]];
+   if(ind.length||old){const ws=ind.length?XLSX.utils.json_to_sheet(ind):XLSX.utils.aoa_to_sheet([['Type','Punkt-ID','Navn','Inaktiv']]);if(old){ws['!cols']=old['!cols'];wb.Sheets[INDST[0]]=ws}else XLSX.utils.book_append_sheet(wb,ws,INDST[0])}}
   return wb}
 let importList=null;
 async function readFile(file){
@@ -758,14 +772,14 @@ function kkRaekker(){const ud=[],aar=+today().slice(0,4);
   const KAT={'Sæsonhistorie':'saeson','Sport':'sport','Politisk frist':'politik','Jubilæum':'andet','Åbning/lancering':'andet','Projekt':'andet','Andet':'andet'};
   const gent=e=>{if(!isRep(e))return['',''];const n=everyN(e);if(repVaries(e))return['Uregelmæssigt','datoer'];if(repWeekday(e))return n===1?['Hvert år, samme ugedag','aarlig_ugedag']:['Uregelmæssigt','datoer'];return n===1?['Hvert år','aarlig']:n===2?['Hvert 2. år','hvert_2']:n===4?['Hvert 4. år','hvert_4']:['Uregelmæssigt','datoer']};
   for(const e of all('item')){if(!valid(e.date))continue;const[gt,gk]=gent(e);
-    ud.push({'Årshjul-ID':e.id,Navn:e.title,Type:e.type||'Begivenhed','Kategori (kode)':KAT[e.type]||'','Fra dato':e.date,'Til dato':valid(e.end)&&e.end>e.date?e.end:'',Gentagelse:gt,'Gentagelse (kode)':gk,'Kendte datoer':gk?String(e.dates||''):'',Sted:e.area||'',Kommune:e.multi==='Ja'?'':e.municipality||'','Flere steder':e.multi==='Ja'?'Ja':'',Links:e.links||'','Første gang':e.first||'',Starttidspunkt:e.time||'',Sluttidspunkt:e.endtime||'',Beskrivelse:[e.description,e.angle&&'Vinkel: '+e.angle].filter(Boolean).join('\n\n')})}
+    ud.push({'Årshjul-ID':e.id,Navn:e.title,Type:e.type||'Begivenhed','Kategori (kode)':KAT[e.type]||'','Fra dato':e.date,'Til dato':valid(e.end)&&e.end>e.date?e.end:'',Gentagelse:gt,'Gentagelse (kode)':gk,'Kendte datoer':gk?String(e.dates||''):'',Sted:e.area||'',Kommune:e.multi==='Ja'?'':e.municipality||'','Flere steder':e.multi==='Ja'?'Ja':'',Links:e.links||'','Første gang':e.first||'',Starttidspunkt:e.time||'',Sluttidspunkt:e.endtime||'',Inaktiv:e.inactive==='Inaktiv'?'Ja':'',Beskrivelse:[e.description,e.angle&&'Vinkel: '+e.angle].filter(Boolean).join('\n\n')})}
   // Politiske møder: én begivenhed pr. møde og kommune med alle datoerne
   const grp=new Map();for(const e of all('meeting')){if(!valid(e.date))continue;const k=(e.title||'').trim().toLowerCase()+'|'+(e.municipality||'').trim().toLowerCase();if(!grp.has(k))grp.set(k,[]);grp.get(k).push(e)}
   for(const ms of grp.values()){ms.sort((a,b)=>a.date.localeCompare(b.date));const f=ms[0];const flere=ms.length>1;
-    ud.push({'Årshjul-ID':ms.map(m=>m.id).join(';'),Navn:f.title,Type:f.body||'Politisk møde','Kategori (kode)':'politik','Fra dato':f.date,'Til dato':'',Gentagelse:flere?'Uregelmæssigt':'','Gentagelse (kode)':flere?'datoer':'','Kendte datoer':flere?ms.slice(1).map(m=>m.date).join(';'):'',Sted:f.place||'',Kommune:f.municipality||'','Flere steder':'',Links:'','Første gang':'',Starttidspunkt:ms.every(m=>(m.time||'')===(f.time||''))?f.time||'':'',Sluttidspunkt:'',Beskrivelse:''})}
+    ud.push({'Årshjul-ID':ms.map(m=>m.id).join(';'),Navn:f.title,Type:f.body||'Politisk møde','Kategori (kode)':'politik','Fra dato':f.date,'Til dato':'',Gentagelse:flere?'Uregelmæssigt':'','Gentagelse (kode)':flere?'datoer':'','Kendte datoer':flere?ms.slice(1).map(m=>m.date).join(';'):'',Sted:f.place||'',Kommune:f.municipality||'','Flere steder':'',Links:'','Første gang':'',Starttidspunkt:ms.every(m=>(m.time||'')===(f.time||''))?f.time||'':'',Sluttidspunkt:'',Inaktiv:ms.every(m=>m.inactive==='Inaktiv')?'Ja':'',Beskrivelse:''})}
   // Historiske mærkedage: hvert år på datoen, med første gang = den oprindelige dato
   for(const e of all('anniversary')){if(!valid(e.date))continue;
-    ud.push({'Årshjul-ID':e.id,Navn:e.title,Type:'Historisk mærkedag','Kategori (kode)':'maerkedag','Fra dato':inYear(aar,e.date),'Til dato':'',Gentagelse:'Hvert år','Gentagelse (kode)':'aarlig','Kendte datoer':'',Sted:e.area||'',Kommune:'','Flere steder':e.area?'':'Ja',Links:'','Første gang':e.date,Starttidspunkt:'',Sluttidspunkt:'',Beskrivelse:[e.description,e.angle&&'Vinkel: '+e.angle].filter(Boolean).join('\n\n')})}
+    ud.push({'Årshjul-ID':e.id,Navn:e.title,Type:'Historisk mærkedag','Kategori (kode)':'maerkedag','Fra dato':inYear(aar,e.date),'Til dato':'',Gentagelse:'Hvert år','Gentagelse (kode)':'aarlig','Kendte datoer':'',Sted:e.area||'',Kommune:'','Flere steder':e.area?'':'Ja',Links:'','Første gang':e.date,Starttidspunkt:'',Sluttidspunkt:'',Inaktiv:e.inactive==='Inaktiv'?'Ja':'',Beskrivelse:[e.description,e.angle&&'Vinkel: '+e.angle].filter(Boolean).join('\n\n')})}
   return ud.sort((a,b)=>String(a['Fra dato']).localeCompare(String(b['Fra dato']))||String(a.Navn).localeCompare(String(b.Navn),'da'))}
 function doExportKK(){if(!window.XLSX){toast('Excel-biblioteket kunne ikke indlæses.',1);return}
   const rows=kkRaekker();if(!rows.length){toast('Der er ingen begivenheder, møder eller mærkedage at eksportere.',1);return}
@@ -897,6 +911,7 @@ document.addEventListener('click',e=>{
   else if(id==='sSync'){closeEditor();syncNow()}
   else if(id==='sOff'){disconnect();closeEditor()}
   else if(id==='dSave')saveEditor();
+  else if(id==='dInak'){const f=$('#f_inactive');if(f){f.value=f.value==='Inaktiv'?'Aktiv':'Inaktiv';saveEditor()}}
   else if(e.target.closest('[data-rmref]')){const rid=e.target.closest('.refchip').dataset.id;refsSet(refIds($('#refsVal').value).filter(x=>x!==rid))}
   else if(e.target.closest('[data-sort]')){const i=+e.target.closest('[data-sort]').dataset.sort,k=curView,cur=sortState[k];sortState[k]={i,dir:cur&&cur.i===i&&cur.dir==='asc'?'desc':'asc'};renderRegister()}
   else if(id==='rPlan')openPlan();
@@ -927,7 +942,7 @@ $('#btnPrint').onclick=()=>{const t=today(),[y,m,d]=parts(t);let what='';
   try{window.print()}catch(e){toast('Udskrift er ikke tilgængelig her',1)}};
 $('#yPrev').onclick=()=>{wYear--;wPer=0;renderWheel()};$('#yNext').onclick=()=>{wYear++;wPer=0;renderWheel()};
 $('#yNow').onclick=()=>{wYear=+today().slice(0,4);wMonth=0;wPer=wPerLast;renderWheel()};
-document.addEventListener('change',e=>{if(e.target.id==='perSel'){wPer=wPerLast=+e.target.value;renderWheel()}else if(e.target.id==='navSel'){location.hash='#'+e.target.value}else if(e.target.id==='wMun'){wMun=e.target.value;renderWheel()}});
+document.addEventListener('change',e=>{if(e.target.id==='perSel'){wPer=wPerLast=+e.target.value;renderWheel()}else if(e.target.id==='navSel'){location.hash='#'+e.target.value}else if(e.target.id==='wMun'){wMun=e.target.value;renderWheel()}else if(e.target.id==='wInak'){visInaktive=e.target.checked;renderWheel()}});
 $('#yOvb').onclick=openOverblik;
 /* Generer overblik: tekst over det, der vises i årshjulet, klar til at kopiere */
 function overblikTekst(o){const L=wShown.liste,ud=[wShown.titel.toUpperCase()];const f=[q=>q,wMun&&(wMun==='__uden'?'uden kommune':wMun),$('#wSearch').value.trim()&&`søgning: "${$('#wSearch').value.trim()}"`,off.size&&`skjult: ${[...off].map(g=>GROUPS[g][0].toLowerCase()).join(', ')}`].slice(1).filter(Boolean);if(f.length)ud.push(f.join(' · '));ud.push('');
